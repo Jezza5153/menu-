@@ -49,10 +49,16 @@
 .dot:first-child { margin-left: 3.5pt; }
 .dot.veg { background: #5d7a38; } .dot.gf { background: #d8c54b; } .dot.lf { background: #fbf9fb; } .dot.gfb { background: #6f39c0; }
 
-.diner .legend { position: absolute; background: var(--wine); color: #fff; font-size: 10.9pt; line-height: 12pt; }
-.diner .legend .row { position: absolute; left: 8pt; white-space: nowrap; }
-.diner .legend .row .dot { width: 9pt; height: 9pt; margin: 0 7pt 0 0; vertical-align: -1pt; }
-.diner .legend small { font-size: 8.1pt; display: block; padding-left: 16pt; line-height: 10pt; }
+/* legend box, bottom-left of page 3: sits on the bottom frame line and grows upwards */
+.diner .legend { position: absolute; left: 26pt; bottom: 25pt; width: 108pt; min-height: 106pt; background: var(--wine); color: #fff;
+  font-size: 10.9pt; line-height: 12pt; display: flex; flex-direction: column; gap: 4.6pt; padding: 9pt 8pt 8pt 8pt; }
+.diner .legend .row { display: grid; grid-template-columns: 16pt 1fr; }
+.diner .legend .row .dot { width: 9pt; height: 9pt; margin: 1.5pt 0 0 0; }
+.diner .legend small { font-size: 8.1pt; display: block; line-height: 10pt; }
+/* one line under the frame of the pages with dishes (allergy notice) */
+.diner .anote { position: absolute; left: 26pt; width: 384pt; top: 587pt; height: 23pt; display: flex; align-items: center; justify-content: center;
+  text-align: center; font-size: 9pt; line-height: 10.6pt; color: var(--wine); }
+.diner .anote .bevan { transform-origin: 50% 50%; }
 
 /* ───────────── DRINKS (A4, 595.28 × 841.89 pt) ───────────── */
 .page.drinks {

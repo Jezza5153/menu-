@@ -82,6 +82,8 @@
   .ico { border: 0; background: none; cursor: pointer; padding: 3px 6px; border-radius: 6px; font-size: 14px; color: var(--muted); }
   .ico:hover { background: #efe6d4; color: var(--ink); }
   .ico.del:hover { background: #fdecea; color: var(--bad); }
+  .leg input[type=color] { width: 40px; height: 33px; padding: 2px; border: 1px solid #d5c8b2; border-radius: 7px; background: #fff; flex: none; cursor: pointer; }
+  .leg .r3 input[type=text] { flex: 1; min-width: 0; font-size: 13px; }
   .add { border: 1px dashed #c6b596; background: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; color: var(--wine); font-weight: 600; width: 100%; }
   .add:hover { background: #f6eedc; }
   .add.small { width: auto; margin-top: 8px; font-weight: 500; color: var(--muted); }
@@ -120,15 +122,18 @@
   const esc = MenuRender.esc;
   const $ = (s, el) => (el || document).querySelector(s);
   const clone = (o) => JSON.parse(JSON.stringify(o));
-  const DOTS = [['veg', 'Veg', '#5d7a38'], ['gf', 'Gluten-free', '#d8c54b'], ['lf', 'Lactose-free', '#fbf9fb'], ['gfb', 'GF bread', '#6f39c0']];
+  // colours offered for a new allergy / diet category (the first one not in use yet is taken)
+  const PALETTE = ['#c0392b', '#e08a2e', '#2e86c1', '#e58fb1', '#17a589', '#1f1a17', '#8d6e63', '#9b59b6'];
+  const hex6 = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? '#' + c.slice(1).replace(/./g, '$&$&') : '#888888');
 
   // What you can edit, in the order it appears on the pages.
   const LAYOUT = {
     diner: [
       ['Page 2 · Concept', [['text', 'topLabel', 'Small line at the top of the pages'], ['text', 'concept', 'Concept text', 1], ['sec', 'arrangementen', 'Arrangementen']]],
-      ['Page 3 · Borrel', [['text', 'dayLabel', 'Small line at the top'], ['sec', 'kazen', 'Kazen'], ['sec', 'charcuterie', 'Charcuterie'], ['sec', 'borrel', 'Borrel'], ['text', 'legendNote', 'Gluten-free bread surcharge (legend)']]],
+      ['Page 3 · Borrel', [['text', 'dayLabel', 'Small line at the top'], ['sec', 'kazen', 'Kazen'], ['sec', 'charcuterie', 'Charcuterie'], ['sec', 'borrel', 'Borrel']]],
       ['Page 5 · Dishes', [['sec', 'koud', 'Koud'], ['sec', 'klassiekers', 'Klassiekers'], ['sec', 'warm', 'Warm']]],
-      ['Page 7 · Desserts', [['sec', 'desserts', 'Desserts'], ['text', 'wistTitle', '"Wist je dat?" title'], ['text', 'wist', '"Wist je dat?" text', 1]]]
+      ['Page 7 · Desserts', [['sec', 'desserts', 'Desserts'], ['text', 'wistTitle', '"Wist je dat?" title'], ['text', 'wist', '"Wist je dat?" text', 1]]],
+      ['Allergies & diets', [['legend', 'legend', 'Coloured dots (legend box on page 3)'], ['text', 'allergenNote', 'Allergy line at the bottom of the pages']]]
     ],
     drinks: [
       ['Page 1 · Cover', [['text', 'intro', 'Intro text', 1]]],
@@ -276,8 +281,8 @@
 
   // ───── form ─────
   function itemHTML(path, it) {
-    const dots = menu === 'diner' ? DOTS.map(([k, label, col]) =>
-      `<button type="button" class="dotbtn ${it.dots && it.dots.includes(k) ? 'on' : ''}" data-act="dot" data-dot="${k}"><i style="background:${col}"></i>${label}</button>`).join('') : '';
+    const dots = menu === 'diner' ? data.diner.legend.map((l) =>
+      `<button type="button" class="dotbtn ${it.dots && it.dots.includes(l.id) ? 'on' : ''}" data-act="dot" data-dot="${esc(l.id)}">${dotInner(l)}</button>`).join('') : '';
     return `<div class="item ${it.hidden ? 'off' : ''}" data-path="${path}">
       <div class="r1"><input type="text" data-f="name" placeholder="Name" value="${esc(it.name)}"><input type="text" class="price" data-f="price" placeholder="Price" value="${esc(it.price)}"></div>
       <textarea data-f="desc" rows="1" placeholder="Description (optional)">${esc(it.desc)}</textarea>
@@ -285,6 +290,19 @@
         <button type="button" class="ico" data-act="up" title="Move up">↑</button><button type="button" class="ico" data-act="down" title="Move down">↓</button>
         <button type="button" class="ico" data-act="hide" title="${it.hidden ? 'Hidden from the menu – click to show again' : 'Temporarily hide from the menu'}">${it.hidden ? '🚫' : '👁'}</button>
         <button type="button" class="ico del" data-act="del" title="Delete">✕</button></span></div></div>`;
+  }
+  const dotInner = (l) => `<i style="background:${esc(hex6(l.color))}"></i>${esc(l.label || '…')}`;
+  const uses = (id) => Object.values(data.diner.sections).reduce((n, s) => n + s.groups.reduce((a, g) => a + g.items.filter((i) => (i.dots || []).includes(id)).length, 0), 0);
+  function legendHTML(label) {
+    const L = data.diner.legend, key = 'diner.legend';
+    return `<details class="block" data-block="${key}" ${open.has(key) ? 'open' : ''}><summary>${esc(label)}<span class="count">${L.length} categor${L.length === 1 ? 'y' : 'ies'}</span></summary><div class="body">` +
+      `<p class="hint" style="margin:4px 0 10px">Every category is a coloured dot. Switch it on per dish with the buttons under each dish. Add your own, for example “Noten” or “Vegan”.</p>` +
+      L.map((l, i) => `<div class="item leg" data-path="${key}.${i}">
+        <div class="r1"><input type="color" data-f="lcolor" value="${esc(hex6(l.color))}" title="Colour of the dot"><input type="text" data-f="llabel" placeholder="Name on the menu, e.g. Noten" value="${esc(l.label)}"></div>
+        <div class="r3"><input type="text" data-f="lnote" placeholder="Small text under it (optional)" value="${esc(l.note || '')}">
+          <span class="acts"><button type="button" class="ico" data-act="legup" title="Move up">↑</button><button type="button" class="ico" data-act="legdown" title="Move down">↓</button>
+          <button type="button" class="ico del" data-act="legdel" title="Delete this category">✕</button></span></div></div>`).join('') +
+      `<button type="button" class="add" data-act="legadd">+ Add a category</button></div></details>`;
   }
   function secHTML(id, label) {
     const s = data[menu].sections[id], multi = menu === 'drinks';
@@ -308,7 +326,7 @@
     const f = $('#form'), top = f.scrollTop;
     f.innerHTML = `<div id="draft"></div><div id="warn"></div><p class="hint">Click anything on the menu to edit it. Made a mistake? Press Ctrl+Z (⌘Z on a Mac) or Undo. ${shared ? 'Changes are saved online automatically, for everyone.' : 'Changes are saved automatically.'}</p>` +
       LAYOUT[menu].map(([title, blocks]) => `<h2 class="pg">${esc(title)}</h2>` +
-        blocks.map(([kind, id, label, big]) => kind === 'sec' ? secHTML(id, label) : textHTML(id, label, big)).join('')).join('') +
+        blocks.map(([kind, id, label, big]) => kind === 'sec' ? secHTML(id, label) : kind === 'legend' ? legendHTML(label) : textHTML(id, label, big)).join('')).join('') +
       `<div class="tools"><a data-tool="download">Download menu file (backup)</a><a data-tool="upload">Load a menu file</a><a data-tool="reset">Reset this menu to the original</a>${local ? '<a data-tool="pull">Get the menu from the website</a>' : ''}</div>`;
     showDraft();
     f.querySelectorAll('textarea').forEach(grow);
@@ -334,6 +352,11 @@
     if (f === 'text') { const p = el.dataset.path.split('.'); data[p[0]].texts[p[2]] = el.value; }
     else if (f === 'title') at(el.dataset.path).sec.title = el.value;
     else if (f === 'gtitle') at(el.closest('.group').dataset.path).group.title = el.value;
+    else if (f === 'llabel' || f === 'lnote' || f === 'lcolor') {
+      const l = data.diner.legend[+el.closest('.leg').dataset.path.split('.')[2]];
+      l[{ llabel: 'label', lnote: 'note', lcolor: 'color' }[f]] = el.value;
+      document.querySelectorAll('#form .dotbtn').forEach((b) => { if (b.dataset.dot === l.id) b.innerHTML = dotInner(l); });   // keep the buttons under the dishes in step
+    }
     else at(el.closest('.item').dataset.path).item[f] = el.value;
     changed();
   });
@@ -341,6 +364,26 @@
   $('#form').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
+    if (act.startsWith('leg')) {
+      const L = data.diner.legend, row = b.closest('.leg'), i = row ? +row.dataset.path.split('.')[2] : -1;
+      if (act === 'legadd') {
+        const used = L.map((l) => String(l.color).toLowerCase());
+        L.push({ id: 'c' + Date.now().toString(36), label: '', color: PALETTE.find((c) => !used.includes(c)) || '#888888', note: '' });
+        buildForm(); changed();
+        const rows = document.querySelectorAll('#form .leg'), last = rows[rows.length - 1];
+        if (last) { last.scrollIntoView({ block: 'center' }); $('[data-f="llabel"]', last).focus(); }
+        return;
+      }
+      if (act === 'legdel') {
+        const l = L[i], n = uses(l.id);
+        if ((l.label || n) && !confirm(`Delete the category "${l.label}"?` + (n ? ` It is switched on for ${n} dish${n === 1 ? '' : 'es'}; the dot disappears there.` : ''))) return;
+        L.splice(i, 1);
+        Object.values(data.diner.sections).forEach((s) => s.groups.forEach((g) => g.items.forEach((it) => { if (it.dots) it.dots = it.dots.filter((k) => k !== l.id); })));
+      }
+      if (act === 'legup' && i > 0) L.splice(i - 1, 0, L.splice(i, 1)[0]);
+      if (act === 'legdown' && i < L.length - 1) L.splice(i + 1, 0, L.splice(i, 1)[0]);
+      buildForm(); changed(); return;
+    }
     if (act === 'addgroup') { at(b.dataset.path).sec.groups.push({ title: 'New group', items: [{ name: '', desc: '', price: '', dots: [] }] }); }
     else if (act === 'add') {
       const g = at(b.closest('.group').dataset.path).group;
@@ -355,7 +398,7 @@
       r.sec.groups.splice(r.gi, 1);
     } else {
       const r = at(b.closest('.item').dataset.path), list = r.group.items, i = r.ii;
-      if (act === 'dot') { const d = b.dataset.dot, cur = r.item.dots || []; r.item.dots = DOTS.map((x) => x[0]).filter((k) => (k === d) !== cur.includes(k)); }
+      if (act === 'dot') { const d = b.dataset.dot, cur = r.item.dots || []; r.item.dots = cur.includes(d) ? cur.filter((k) => k !== d) : cur.concat(d); }
       if (act === 'hide') r.item.hidden = !r.item.hidden;
       if (act === 'del') { if (r.item.name && !confirm(`Delete "${r.item.name}"?`)) return; list.splice(i, 1); }
       if (act === 'up' && i > 0) list.splice(i - 1, 0, list.splice(i, 1)[0]);
@@ -376,14 +419,17 @@
     MenuRender.render(menu, data, box, { editing: true });
     zoomToFit();
     const problems = MenuRender.fit(box, menu);
-    const labels = {}; LAYOUT[menu].forEach(([, bl]) => bl.forEach(([k, id, label]) => { if (k === 'sec') labels[id] = label; }));
+    const labels = {}; LAYOUT[menu].forEach(([, bl]) => bl.forEach(([k, id, label]) => { labels[k === 'text' ? 'texts.' + id : id] = label; }));
     document.querySelectorAll('details.block.bad').forEach((d) => d.classList.remove('bad'));
     const warn = $('#warn');
     if (problems.length) {
       warn.style.display = 'block';
       warn.innerHTML = `<b>Too much for the page</b>` + problems.map((p) => {
         const d = $(`details[data-block="${menu}.${p.sec}"]`); if (d) d.classList.add('bad');
-        return `<a data-goto="${menu}.${p.sec}">${esc(labels[p.sec] || p.sec)}</a> on page ${p.page} runs off its space. Remove or hide an item, or shorten a description.`;
+        const what = p.kind === 'legend' ? 'has too many rows for its space. Remove a category or shorten a name.'
+          : p.kind === 'text' ? 'is too long for its space. Make the text shorter.'
+          : 'runs off its space. Remove or hide an item, or shorten a description.';
+        return `<a data-goto="${menu}.${p.sec}">${esc(labels[p.sec] || p.sec)}</a> on page ${p.page} ${what}`;
       }).join('<br>');
     } else warn.style.display = 'none';
   }
@@ -393,7 +439,7 @@
     const d = $(`details[data-block="${blockKey}"]`); if (!d) return;
     d.open = true; open.add(blockKey);
     d.querySelectorAll('textarea').forEach(grow);
-    let target = d, focus = $('input,textarea', d);
+    let target = d, focus = $('input[type=text],textarea', d);
     if (parts[1] !== 'texts' && parts.length === 4) { target = $(`.item[data-path="${path}"]`, d) || d; focus = $('input', target); }
     else if (parts[1] !== 'texts' && parts.length === 3) { target = $(`.group[data-path="${path}"]`, d) || d; focus = $('input', target); }
     target.scrollIntoView({ block: 'center', behavior: 'smooth' });

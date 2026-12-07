@@ -18,8 +18,16 @@
         wist:
           'Wist je dat we bij De Tafelaar ook catering verzorgen voor alle soorten evenementen? Van (kantoor)lunch tot borrel of diner, we denken graag mee. En als je een fijne plek zoekt: onze locatie is ook te boeken voor leuke partijen!\n' +
           'Nieuwsgierig naar de opties (catering of zaal)? Laat het even weten.',
-        legendNote: '1,50 extra'
+        legendNote: '1,50 extra',
+        allergenNote: 'Voor allergieën: vraag onze bediening'
       },
+      // the coloured dots behind the dishes; shown as a list in the box on page 3
+      legend: [
+        { id: 'veg', label: 'Vegetarisch', color: '#5d7a38', note: '' },
+        { id: 'gf', label: 'Glutenvrij', color: '#d8c54b', note: '' },
+        { id: 'lf', label: 'Lactosevrij', color: '#fbf9fb', note: '' },
+        { id: 'gfb', label: 'Glutenvrij brood', color: '#6f39c0', note: '1,50 extra' }
+      ],
       sections: {
         arrangementen: { title: 'ARRANGEMENTEN', groups: [G('', [
           I('Lekker Borrelen', 'Een leuk charcuterie- en kaasplankje\nMinimaal 2 personen (P.P.)', '12,50'),

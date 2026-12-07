@@ -61,3 +61,14 @@ website** at the bottom left brings the shared menu to the Mac, for example to m
 the PDF with the original drinks fonts.
 
 The code for this is `api/menu.js`.
+
+## Allergies and diets (dinner menu)
+
+At the bottom of the editor's left column, under **Allergies & diets**:
+
+- **Coloured dots** – the categories behind the dishes (Vegetarisch, Glutenvrij, …). Add your
+  own (for example "Noten" or "Vegan"), pick a colour, rename, reorder or delete. Each
+  category becomes a button under every dish, and the list is printed in the box at the
+  bottom left of page 3. The box grows upwards; about 11 categories fit.
+- **Allergy line at the bottom of the pages** – one sentence printed under the frame of every
+  page with dishes (pages 2, 3, 5 and 7), up to two lines. Leave it empty to remove it.

@@ -8,13 +8,14 @@
     o = o || {};
     return `<div class="t ${cls || ''}" ${o.p ? `data-p="${o.p}"` : ''} ${o.outline ? `data-t="${esc(text)}"` : ''} style="${pos(x, y)}font-size:${size}pt;${o.style || ''}">${o.html || esc(text)}</div>`;
   };
-  const DOTS = ['veg', 'gf', 'lf', 'gfb'];
+  const colour = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#888');
 
-  function items(menu, id, sec) {
+  function items(menu, id, sec, legend) {
     return sec.groups.map((g, gi) => {
       const rows = g.items.map((it, ii) => {
         if (it.hidden) return '';
-        const dots = (it.dots || []).filter((d) => DOTS.includes(d)).map((d) => `<i class="dot ${d}"></i>`).join('');
+        // the coloured dots (vegetarian, gluten-free, …) come from the legend, in the legend's order
+        const dots = legend.filter((l) => (it.dots || []).includes(l.id)).map((l) => `<i class="dot" style="background:${colour(l.color)}"></i>`).join('');
         const tx = `<div class="nm">${esc(it.name)}${dots ? `<span class="dots">${dots}</span>` : ''}</div>` + (it.desc ? `<div class="ds">${esc(it.desc)}</div>` : '');
         return `<div class="it" data-p="${menu}.${id}.${gi}.${ii}"><div class="tx">${menu === 'drinks' ? `<div class="sq">${tx}</div>` : tx}</div><div class="pr">${esc(it.price)}</div></div>`;
       }).join('');
@@ -29,7 +30,7 @@
     const vars = `--pw:${o.pw}pt;` + (o.gap != null ? `--gap:${o.gap}pt;` : '') + (o.pt != null ? `--pt:${o.pt}pt;` : '') + (o.pl != null ? `--pl:${o.pl}pt;` : '') +
       (o.tr != null ? `--tr:${o.tr}pt;` : '') + (o.st != null ? `--st:${o.st}pt;` : '') + (o.sb != null ? `--sb:${o.sb}pt;` : '');
     return `<div class="sec ${o.cls || ''}" data-sec="${id}" data-limit="${o.limit}" data-gap="${o.gap != null ? o.gap : (menu === 'drinks' ? 18 : 12)}" ` +
-      `style="${pos(o.x, o.y, o.w)}min-height:${o.minH || 0}pt;${vars}">${o.before || ''}<div class="list">${items(menu, id, s)}</div></div>`;
+      `style="${pos(o.x, o.y, o.w)}min-height:${o.minH || 0}pt;${vars}">${o.before || ''}<div class="list">${items(menu, id, s, m.legend || [])}</div></div>`;
   }
 
   // ─────────────────────────── DINNER ───────────────────────────
@@ -40,6 +41,13 @@
     const divider = (panel) => panel + frame + t(121, 253, 23.1, 'bevan', 'DE', { style: 'color:var(--wine)' }) +
       box(161, 253, 176, 64, 'wine') + t(169, 253, 23.1, 'bevan outline', 'TAFELAAR', { outline: 1 });
 
+    // one line under the frame of every page with dishes, e.g. the allergy notice
+    const anote = T.allergenNote && T.allergenNote.trim() ? `<div class="anote" data-p="diner.texts.allergenNote"><span class="bevan">${esc(T.allergenNote)}</span></div>` : '';
+    // the legend box (page 3): one row per category; it grows upwards when categories are added
+    const rows = (m.legend || []).filter((l) => l.label && l.label.trim());
+    const legend = rows.length ? `<div class="legend" data-p="diner.legend" data-below="kazen">` + rows.map((l) =>
+      `<div class="row"><i class="dot" style="background:${colour(l.color)}"></i><div>${esc(l.label)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</div></div>`).join('') + `</div>` : '';
+
     const p1 = box(15, 17.25, 406.5, 578.25, '', `<img src="assets/diner-cover.png" style="width:100%;height:100%;display:block">`);
 
     const p2 = box(0, 0, 158, 612, 'panel') + frame + label(186, 'topLabel') +
@@ -48,9 +56,8 @@
       `<div class="para" data-p="diner.texts.concept" style="${pos(67, 152, 302.5)}">${esc(T.concept)}</div>` +
       box(89, 376, 234, 34, 'wine') + t(96, 377, 18.6, 'bevan', S.arrangementen.title, { p: 'diner.arrangementen', style: 'color:#fff' }) +
       box(184, 393, 144, 2, '', '', 'background:#fff') +
-      sec(M, m, 'arrangementen', { x: 89, y: 424, w: 256, pw: 46, minH: 152, pl: 7, gap: 20, cls: 'card', limit: 580 });
+      sec(M, m, 'arrangementen', { x: 89, y: 424, w: 256, pw: 46, minH: 152, pl: 7, gap: 20, cls: 'card', limit: 580 }) + anote;
 
-    const legendRow = (y, cls, html) => `<div class="row" style="top:${y}pt"><i class="dot ${cls}"></i>${html}</div>`;
     const p3 = box(0, 15, 437.1, 211, 'panel') + frame + label(160, 'dayLabel', 10.6) +
       box(26, 36, 158, 46, 'wine') + t(28, 33, 25.7, 'bevan', S.kazen.title, { p: 'diner.kazen', style: 'color:#fff' }) +
       t(203, 37, 25, 'bevan', S.charcuterie.title, { p: 'diner.charcuterie', style: 'color:#110f0e' }) +
@@ -60,9 +67,7 @@
         x: 163, y: 404, w: 247, pw: 38, minH: 166, pt: 20, pl: 44, cls: 'card', limit: 580,
         before: `<div class="t bevan outline" data-p="diner.borrel" data-t="${esc(S.borrel.title)}" style="left:3pt;top:14pt;height:138pt;font-size:26.8pt;writing-mode:vertical-rl;transform:rotate(180deg);transform-origin:50% 50%;text-align:center;z-index:2">${esc(S.borrel.title)}</div>`
       }) +
-      `<div class="legend" data-p="diner.texts.legendNote" style="${pos(26, 481, 108, 106)}">` +
-      legendRow(9, 'veg', 'Vegetarisch') + legendRow(25, 'gf', 'Glutenvrij') + legendRow(43, 'lf', 'Lactosevrij') +
-      legendRow(59, 'gfb', `Glutenvrij<br><span style="padding-left:16pt">brood</span><small>${esc(T.legendNote)}</small>`) + `</div>`;
+      legend + anote;
 
     const p5 = box(279, 0, 158.1, 612, 'panel') + frame + label(178, 'topLabel') +
       t(34, 29, 25.7, 'bevan', S.koud.title, { p: 'diner.koud', style: 'color:var(--wine)' }) +
@@ -70,7 +75,7 @@
       sec(M, m, 'koud', { x: 26, y: 75, w: 196, pw: 50, minH: 199, pt: 11, gap: 14, cls: 'card', limit: 300 }) +
       t(25, 307, 15.6, 'bevan', S.klassiekers.title, { p: 'diner.klassiekers', style: 'color:var(--wine)' }) +
       sec(M, m, 'klassiekers', { x: 26, y: 333, w: 199, pw: 50, minH: 240, cls: 'card', limit: 580 }) +
-      sec(M, m, 'warm', { x: 228, y: 101, w: 181, pw: 30, pl: 0, gap: 28, cls: 'right', limit: 580 });
+      sec(M, m, 'warm', { x: 228, y: 101, w: 181, pw: 30, pl: 0, gap: 28, cls: 'right', limit: 580 }) + anote;
 
     const p7 = box(176, 0, 261.1, 612, 'panel') + frame + label(164, 'topLabel') +
       box(26, 69, 280, 40, 'wine') + t(29, 68, 28.2, 'bevan outline', S.desserts.title, { p: 'diner.desserts', outline: 1 }) +
@@ -78,8 +83,7 @@
       sec(M, m, 'desserts', { x: 26, y: 117, w: 221, pw: 52, minH: 242, cls: 'card', limit: 580 }) +
       box(248, 269, 163, 55, 'frame') + box(248, 323, 163, 226, 'frame') +
       `<div class="t bevan" data-p="diner.texts.wistTitle" style="${pos(248, 274, 163)}text-align:center;font-size:23.1pt;color:var(--wine);transform-origin:50% 0">${esc(T.wistTitle)}</div>` +
-      `<div class="para" data-p="diner.texts.wist" style="${pos(256.5, 338, 146)}">${esc(T.wist)}</div>` +
-      box(267, 509, 124, 9, '', '', 'background:#fff');
+      `<div class="para" data-p="diner.texts.wist" style="${pos(256.5, 338, 146)}">${esc(T.wist)}</div>` + anote;
 
     return [
       { name: 'Cover', html: p1 },
@@ -201,6 +205,16 @@
         while (bottom(s) > limit && gap > minGap) { gap -= 1; s.style.setProperty('--gap', gap + 'pt'); }
         if (menuKey === 'drinks') while (bottom(s) > limit && lh > 16) { lh -= 0.4; s.style.setProperty('--lh', lh + 'pt'); }
         if (bottom(s) > limit + 0.5) { page.classList.add('too-full'); problems.push({ page: +page.dataset.page, sec: s.dataset.sec }); }
+      });
+      // the legend box grows upwards: it must stay clear of the list above it
+      page.querySelectorAll('.legend[data-below]').forEach((lg) => {
+        const above = page.querySelector(`.sec[data-sec="${lg.dataset.below}"]`);
+        const top = ((lg.getBoundingClientRect().top - pr.top) / pr.height) * H;
+        if (above && top < bottom(above) + 3) { page.classList.add('too-full'); problems.push({ page: +page.dataset.page, sec: 'legend', kind: 'legend' }); }
+      });
+      // the line under the frame has room for two lines of text
+      page.querySelectorAll('.anote > span').forEach((n) => {
+        if ((n.getBoundingClientRect().height / pr.height) * H > 22.5 && !problems.some((p) => p.kind === 'text')) problems.push({ page: +page.dataset.page, sec: 'texts.allergenNote', kind: 'text' });
       });
     });
     return problems;

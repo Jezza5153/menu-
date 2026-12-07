@@ -18,6 +18,11 @@ window.MenuStore = (function () {
       d[k].texts = Object.assign({}, def[k].texts, d[k].texts);
       d[k].sections = Object.assign({}, clone(def[k].sections), d[k].sections);
     }
+    if (!Array.isArray(d.diner.legend)) {            // menus saved before the legend could be edited
+      d.diner.legend = clone(def.diner.legend);
+      const g = d.diner.legend.find((l) => l.id === 'gfb');
+      if (g && typeof d.diner.texts.legendNote === 'string') g.note = d.diner.texts.legendNote;
+    }
     return d;
   }
   function valid(d) { return d && d.diner && d.drinks && d.diner.sections && d.drinks.sections; }
