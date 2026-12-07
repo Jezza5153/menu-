@@ -33,7 +33,7 @@
     const s = m.sections[id];
     const vars = `--pw:${o.pw}pt;` + (o.gap != null ? `--gap:${o.gap}pt;` : '') + (o.pt != null ? `--pt:${o.pt}pt;` : '') + (o.pl != null ? `--pl:${o.pl}pt;` : '') +
       (o.tr != null ? `--tr:${o.tr}pt;` : '') + (o.st != null ? `--st:${o.st}pt;` : '') + (o.sb != null ? `--sb:${o.sb}pt;` : '');
-    return `<div class="sec ${o.cls || ''}" data-sec="${id}" data-limit="${o.limit}" data-gap="${o.gap != null ? o.gap : (menu === 'drinks' ? 18 : 12)}" ` +
+    return `<div class="sec ${o.cls || ''}" data-sec="${id}" ${o.rows ? `data-rows="${o.rows}" ` : ''}data-limit="${o.limit}" data-gap="${o.gap != null ? o.gap : (menu === 'drinks' ? 18 : 12)}" ` +
       `style="${pos(o.x, o.y, o.w)}min-height:${o.minH || 0}pt;${vars}">${o.before || ''}<div class="list">${items(menu, id, s, m.legend || [])}</div></div>`;
   }
 
@@ -41,7 +41,7 @@
   function dinerPages(m) {
     const T = m.texts, S = m.sections, M = 'diner', blk = mover(m);
     const frame = box(26, 26, 384, 560, 'frame');
-    const label = (x, key, size) => t(x, 26, size || 10.9, 'bevan label', T[key], { p: `diner.texts.${key}` });
+    const label = (x, key, size, style) => t(x, 26, size || 10.9, 'bevan label', T[key], { p: `diner.texts.${key}`, style });
     const divider = (panel) => panel + frame + t(121, 253, 23.1, 'bevan', 'DE', { style: 'color:var(--wine)' }) +
       box(161, 253, 176, 64, 'wine') + t(169, 253, 23.1, 'bevan outline', 'TAFELAAR', { outline: 1 });
 
@@ -58,15 +58,15 @@
       blk('concept', t(124, 42, 23.1, 'bevan', 'HET', { style: 'color:var(--wine)' }) + box(185, 44, 135, 54, 'wine') + t(193, 44, 23.1, 'bevan outline', 'CONCEPT', { outline: 1 }) +
         box(58, 125, 320, 199, 'frame') +
         `<div class="para" data-p="diner.texts.concept" style="${pos(67, 152, 302.5)}">${esc(T.concept)}</div>`) +
-      blk('arrangementen', box(89, 376, 234, 34, 'wine') + t(96, 377, 18.6, 'bevan', S.arrangementen.title, { p: 'diner.arrangementen', style: 'color:#fff' }) +
-        box(184, 393, 144, 2, '', '', 'background:#fff') +
+      blk('arrangementen', box(89, 376, 234, 34, 'wine') + // the white line starts where the heading ends and runs to just past the box (it used to run through the word)
+        t(96, 377, 18.6, 'bevan', S.arrangementen.title, { p: 'diner.arrangementen', style: 'color:#fff;width:253pt;display:flex;align-items:center', html: `${esc(S.arrangementen.title)}<i class="tail"></i>` }) +
         sec(M, m, 'arrangementen', { x: 89, y: 424, w: 256, pw: 46, minH: 152, pl: 7, gap: 20, cls: 'card', limit: 580 })) + anote;
 
-    const p3 = box(0, 15, 437.1, 211, 'panel') + frame + blk('label3', label(160, 'dayLabel', 10.6)) +
-      blk('kazen', box(26, 36, 158, 46, 'wine') + t(28, 33, 25.7, 'bevan', S.kazen.title, { p: 'diner.kazen', style: 'color:#fff' })) +
+    const p3 = box(0, 15, 437.1, 211, 'panel') + frame + blk('label3', label(203.4, 'dayLabel', 10.6, 'width:219pt;text-align:center')) +      // centred over CHARCUTERIE, clear of the Kazen box
+      blk('kazen', box(26, 36, 154, 46, 'wine') + t(28, 36.5, 25.7, 'bevan', S.kazen.title, { p: 'diner.kazen', style: 'color:#fff' })) +
       blk('charcuterie', t(203, 37, 25, 'bevan', S.charcuterie.title, { p: 'diner.charcuterie', style: 'color:#110f0e' })) +
-      blk('kazen', sec(M, m, 'kazen', { x: 26, y: 86, w: 189, pw: 35, minH: 280, gap: 21, cls: 'card', limit: 398 })) +
-      blk('charcuterie', sec(M, m, 'charcuterie', { x: 215, y: 86, w: 191, pw: 34, pl: 0, tr: 12, limit: 398 })) +
+      blk('kazen', sec(M, m, 'kazen', { x: 26, y: 86, w: 189, pw: 35, minH: 280, gap: 21, cls: 'card', limit: 398, rows: 'kc' })) +
+      blk('charcuterie', sec(M, m, 'charcuterie', { x: 215, y: 86, w: 191, pw: 34, pl: 5, tr: 7, gap: 21, limit: 398, rows: 'kc' })) +
       blk('borrel', sec(M, m, 'borrel', {
         x: 163, y: 404, w: 247, pw: 38, minH: 166, pt: 20, pl: 44, cls: 'card', limit: 580,
         before: `<div class="t bevan outline" data-p="diner.borrel" data-t="${esc(S.borrel.title)}" style="left:3pt;top:14pt;height:138pt;font-size:26.8pt;writing-mode:vertical-rl;transform:rotate(180deg);transform-origin:50% 50%;text-align:center;z-index:2">${esc(S.borrel.title)}</div>`
@@ -228,6 +228,17 @@
         for (const k in rects) { const b = rects[k]; if (k !== id && b.l < rt - 1 && b.r > l + 1 && b.t > t + 20 && b.t - 4 < lim) { lim = b.t - 4; by = k; } }
         return { lim, by };      // by = the box that is in the way, if it is not the bottom of the page
       };
+      // Lists that stand side by side (Kazen | Charcuterie) keep their rows level: dish 1 next to dish 1, dish 2 next to dish 2, …
+      const level = {};
+      page.querySelectorAll('.sec[data-rows]').forEach((s) => (level[s.dataset.rows] = level[s.dataset.rows] || []).push(s));
+      const sides = Object.values(level).filter((g) => g.length > 1);
+      sides.forEach((g) => {
+        const rows = g.map((s) => [...s.querySelectorAll('.it')]);
+        rows.forEach((r) => r.forEach((it) => it.style.removeProperty('min-height')));
+        const high = [];
+        for (let i = 0; rows.filter((r) => r[i]).length > 1; i++) high.push(Math.max(...rows.map((r) => (r[i] ? r[i].getBoundingClientRect().height / pr.height * H : 0))));
+        high.forEach((h, i) => rows.forEach((r) => r[i] && (r[i].style.minHeight = h.toFixed(2) + 'pt')));
+      });
       page.querySelectorAll('.sec[data-limit]').forEach((s) => {
         const rm = moved ? room(s) : { lim: +s.dataset.limit, by: '' };
         const minGap = menuKey === 'drinks' ? 5 : 4;
@@ -242,6 +253,8 @@
         if (!ok && rm.by) squeeze(PAGE_LIMIT[menuKey]);   // another box lies over the list: squashing the list would not help, so leave it as it was
         if (!ok) { page.classList.add('too-full'); const own = s.closest('[data-blk]'); problems.push({ page: +page.dataset.page, sec: s.dataset.sec, into: rm.by, low: !!(own && own.dataset.moved) && !rm.by }); }
       });
+      // … and the same spacing, also when one of them had to be tightened
+      sides.forEach((g) => { const gap = Math.min(...g.map((s) => parseFloat(s.style.getPropertyValue('--gap')))); if (gap >= 0) g.forEach((s) => s.style.setProperty('--gap', gap + 'pt')); });
       // the legend box grows upwards: it must stay clear of the list above it
       page.querySelectorAll('.legend[data-below]').forEach((lg) => {
         const above = page.querySelector(`.sec[data-sec="${lg.dataset.below}"]`);

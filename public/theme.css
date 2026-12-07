@@ -31,6 +31,7 @@
 /* the original sets Bevan slightly narrow (11/12 width) */
 .diner .bevan { transform: scaleX(.917); transform-origin: 0 0; }
 .diner .t { margin-top: 1.5pt; }
+.diner .t .tail { flex: 1 1 0; min-width: 0; height: 2pt; margin-left: 7pt; background: #fff; }   /* white line after the ARRANGEMENTEN heading */
 .diner .label { font-size: 10.9pt; color: var(--wine); }
 .diner .para { position: absolute; text-align: center; font-size: 12.5pt; line-height: 12pt; white-space: pre-line; }
 
