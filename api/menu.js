@@ -1,8 +1,11 @@
 // The shared menu on the website (Vercel).
-//   GET  /api/menu            → the menu everybody sees and edits
-//   PUT  /api/menu            → save it for everybody (needs the edit password)
-// Every save is stored as its own file in the Blob store ("menu/<time>.json"),
-// so the last 60 versions stay available as backups.
+//   GET  /api/menu              → the menu everybody sees and edits
+//   GET  /api/menu?history=1    → the list of older versions that are kept
+//   GET  /api/menu?version=<id> → one of those older versions
+//   PUT  /api/menu              → save it for everybody (needs the edit password)
+// Every save is stored as its own file in the Blob store ("menu/<time>.json").
+// Kept as backups: the newest 40 saves, then the last save of every hour for two
+// days, then the last save of every day for four months.
 //
 // Needs two settings in Vercel:
 //   BLOB_READ_WRITE_TOKEN  – added automatically when a Blob store is connected
@@ -10,7 +13,25 @@
 const crypto = require('crypto');
 
 const PREFIX = 'menu/';
-const KEEP = 60;
+const HOUR = 3600e3, DAY = 24 * HOUR;
+
+// "menu/2026-11-24T18-36-11-171Z.json" → the moment it was saved
+function stamp(pathname) {
+  const m = /(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z/.exec(pathname || '');
+  const t = m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`) : NaN;
+  return Number.isFinite(t) ? t : 0;
+}
+// Which saved versions can go (v is sorted oldest → newest).
+function outdated(v, now) {
+  const keep = new Set(), seen = new Set();
+  for (let i = v.length - 1; i >= 0; i--) {
+    const t = stamp(v[i].pathname), age = now - t;
+    if (v.length - 1 - i < 40 || !t) { keep.add(i); continue; }
+    const bucket = age < 2 * DAY ? 'h' + Math.floor(t / HOUR) : age < 120 * DAY ? 'd' + Math.floor(t / DAY) : null;
+    if (bucket && !seen.has(bucket)) { seen.add(bucket); keep.add(i); }
+  }
+  return v.filter((_, i) => !keep.has(i));
+}
 const MAX_BYTES = 600 * 1024;
 
 function make(blob, env) {
@@ -59,7 +80,13 @@ function make(blob, env) {
       if (!ready()) return res.status(200).json({ shared: false });
 
       if (req.method === 'GET') {
-        const v = await versions(), cur = v[v.length - 1];
+        const v = await versions(), cur = v[v.length - 1], q = req.query || {};
+        if (q.history) return res.status(200).json({ shared: true, versions: v.map((b) => ({ rev: b.pathname, at: stamp(b.pathname) })).reverse() });
+        if (q.version) {
+          const old = v.find((b) => b.pathname === q.version);
+          if (!old) return res.status(404).json({ error: 'gone' });
+          return res.status(200).json({ shared: true, rev: old.pathname, data: await read(old) });
+        }
         if (!cur) return res.status(200).json({ shared: true, rev: null, data: null });
         if (req.query && req.query.rev === cur.pathname) return res.status(200).json({ shared: true, rev: cur.pathname, same: true });
         return res.status(200).json({ shared: true, rev: cur.pathname, data: await read(cur) });
@@ -83,7 +110,7 @@ function make(blob, env) {
         let name = PREFIX + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
         if (curRev && name <= curRev) name = curRev.replace(/\.json$/, '') + 'x.json';   // keep the order even if clocks disagree
         await write(name, text);
-        const old = v.slice(0, Math.max(0, v.length - (KEEP - 1))).map((b) => b.url);
+        const old = outdated(v, Date.now()).map((b) => b.url);
         if (old.length) { try { await blob.del(old); } catch (e) {} }
         return res.status(200).json({ ok: true, rev: name });
       }
@@ -98,3 +125,5 @@ function make(blob, env) {
 
 module.exports = make(require('@vercel/blob'), process.env);
 module.exports.make = make;
+module.exports.outdated = outdated;
+module.exports.stamp = stamp;

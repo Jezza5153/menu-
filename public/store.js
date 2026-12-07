@@ -18,6 +18,7 @@ window.MenuStore = (function () {
       d[k].texts = Object.assign({}, def[k].texts, d[k].texts);
       d[k].sections = Object.assign({}, clone(def[k].sections), d[k].sections);
     }
+    for (const k of ['diner', 'drinks']) if (!d[k].layout || typeof d[k].layout !== 'object') d[k].layout = {};   // boxes that were dragged to another spot
     if (!Array.isArray(d.diner.legend)) {            // menus saved before the legend could be edited
       d.diner.legend = clone(def.diner.legend);
       const g = d.diner.legend.find((l) => l.id === 'gfb');
@@ -122,6 +123,20 @@ window.MenuStore = (function () {
   }
   function adopt(p) { rev = p.rev; base = clone(p.data); published = clone(p.data); }
 
+  // Older versions that are still kept: [{ id, at }] newest first (at = time in milliseconds).
+  async function history() {
+    if (local) return (await (await fetch('/api/history', { cache: 'no-store' })).json()).versions || [];
+    if (!shared) return [];
+    const j = await (await fetch('/api/menu?history=1', { cache: 'no-store' })).json();
+    return (j.versions || []).map((v) => ({ id: v.rev, at: v.at }));
+  }
+  async function version(id) {
+    const r = await fetch((local ? '/api/history?id=' : '/api/menu?version=') + encodeURIComponent(id), { cache: 'no-store' });
+    const j = await r.json(), d = local ? j : j.data;
+    if (!r.ok || !valid(d)) throw new Error('not available');
+    return fill(d);
+  }
+
   async function checkPass(p) {
     const r = await fetch('/api/menu', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-menu-password': p }, body: '{"check":true}' });
     if (!r.ok) return false;
@@ -140,5 +155,5 @@ window.MenuStore = (function () {
     try { await document.fonts.ready; } catch (e) {}
     return ok;
   }
-  return { init, save, discard, poll, adopt, checkPass, merge, same, fonts, fill, valid, clone, isLocal: () => local, hasPass: () => !!pass };
+  return { init, save, discard, poll, adopt, checkPass, history, version, merge, same, fonts, fill, valid, clone, isLocal: () => local, hasPass: () => !!pass };
 })();

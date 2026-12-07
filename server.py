@@ -88,6 +88,21 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/api/ping":
             return self.send_json({"ok": True, "app": "tafelaar-menu"})
+        if u.path == "/api/history":      # the copies in data/history, newest first
+            wanted = parse_qs(u.query).get("id", [""])[0]
+            if wanted:
+                path = os.path.join(HISTORY, os.path.basename(wanted))
+                if os.path.basename(wanted) != wanted or not wanted.endswith(".json") or not os.path.isfile(path):
+                    return self.send_json({"error": "not found"}, 404)
+                with open(path, encoding="utf-8") as f:
+                    return self.send_json(json.load(f))
+            files = []
+            if os.path.isdir(HISTORY):
+                for name in os.listdir(HISTORY):
+                    if name.endswith(".json"):
+                        files.append({"id": name, "at": int(os.path.getmtime(os.path.join(HISTORY, name)) * 1000)})
+            files.sort(key=lambda x: -x["at"])
+            return self.send_json({"versions": files})
         if u.path == "/api/data":
             if not os.path.exists(DATA):
                 return self.send_json({"error": "no data yet"}, 404)

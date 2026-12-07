@@ -43,7 +43,7 @@ free dinner-menu fonts in the same shapes instead.
 
 With this switched on, everyone who opens the website edits the same menu. Changes are
 saved online about half a second after typing, and other people's screens follow within
-about 10 seconds. The last 60 saved versions are kept as backups.
+about 10 seconds. Older versions are kept and can be put back with **History** (see below).
 
 Switch it on once in Vercel (project `menu-`):
 
@@ -72,3 +72,22 @@ At the bottom of the editor's left column, under **Allergies & diets**:
   bottom left of page 3. The box grows upwards; about 11 categories fit.
 - **Allergy line at the bottom of the pages** – one sentence printed under the frame of every
   page with dishes (pages 2, 3, 5 and 7), up to two lines. Leave it empty to remove it.
+
+## Finding your way, moving boxes and going back in time
+
+- **Search** (top left) – type part of a dish, drink or text. It looks in both menus; click a
+  result (or press Enter) and the editor opens it for you.
+- **The preview follows you** – whatever you are typing in, or the block you open, gets a
+  yellow outline on the page and the preview scrolls to it.
+- **Move boxes** (button above the preview) – drag a whole box (a heading with its list, a
+  note, the legend) to another spot on its page. The arrow keys move the selected box 1 pt,
+  with Shift 10 pt. A box close to its old place clicks back into it. Lists get the room that
+  is free under them in the new spot; if two boxes get in each other's way the editor says
+  which. **Put this box back** / **Put all boxes back** return to the original design. The
+  frames, the big background panels, the covers and the allergy line stay where they are.
+  Only the distance a box was moved is saved (`layout` in the menu data).
+- **History** (next to the search box) – a list of older versions. Click a moment to see the
+  menu as it was, with a short summary of what was different; **Put this version back**
+  restores that dinner or drinks menu (Undo takes it back again). On the website the newest
+  40 saves are kept, then the last save of every hour for two days, then the last save of
+  every day for four months. On your Mac it shows the copies in `data/history`.

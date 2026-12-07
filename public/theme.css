@@ -14,6 +14,8 @@
 }
 .page * { box-sizing: border-box; margin: 0; }
 .page .abs { position: absolute; }
+/* a block = everything belonging to one box; --bx/--by is how far it was dragged in the editor */
+.page .blk { position: absolute; left: var(--bx, 0pt); top: var(--by, 0pt); width: 0; height: 0; }
 .page .panel { position: absolute; background: var(--tan-dark); }
 .page .frame { position: absolute; border: 1.5pt solid var(--frame); pointer-events: none; }
 .page .wine { background: var(--wine); }
@@ -50,7 +52,7 @@
 .dot.veg { background: #5d7a38; } .dot.gf { background: #d8c54b; } .dot.lf { background: #fbf9fb; } .dot.gfb { background: #6f39c0; }
 
 /* legend box, bottom-left of page 3: sits on the bottom frame line and grows upwards */
-.diner .legend { position: absolute; left: 26pt; bottom: 25pt; width: 108pt; min-height: 106pt; background: var(--wine); color: #fff;
+.diner .legend { position: absolute; left: calc(26pt + var(--bx, 0pt)); bottom: calc(25pt - var(--by, 0pt)); width: 108pt; min-height: 106pt; background: var(--wine); color: #fff;
   font-size: 10.9pt; line-height: 12pt; display: flex; flex-direction: column; gap: 4.6pt; padding: 9pt 8pt 8pt 8pt; }
 .diner .legend .row { display: grid; grid-template-columns: 16pt 1fr; }
 .diner .legend .row .dot { width: 9pt; height: 9pt; margin: 1.5pt 0 0 0; }
@@ -94,6 +96,8 @@
 /* ───────────── editor-only helpers ───────────── */
 .page [data-p] { cursor: pointer; }
 .page.editing [data-p]:hover { outline: 1.2pt dashed rgba(255, 196, 0, 0.95); outline-offset: 1.5pt; }
+/* the thing you are editing in the form right now */
+.page.editing .here { outline: 1.6pt solid rgba(255, 196, 0, 0.95); outline-offset: 2pt; }
 .page .it.hidden-item { display: none; }
 .page.too-full { box-shadow: 0 0 0 4px #d43c2a; }
 

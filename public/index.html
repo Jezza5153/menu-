@@ -34,8 +34,49 @@
   .tools { margin: 22px 2px 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
 
   main { flex: 1; display: flex; min-height: 0; }
-  #form { width: 430px; flex: none; overflow-y: auto; padding: 14px 14px 80px; border-right: 1px solid var(--line); background: #fbf7ee; }
-  #stage { flex: 1; overflow: auto; background: #6b5d55; padding: 22px; min-width: 0; }
+  #left { width: 430px; flex: none; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: #fbf7ee; }
+  #form, #history { flex: 1; overflow-y: auto; padding: 12px 14px 80px; }
+  #form[hidden], #history[hidden] { display: none; }
+  #searchbar { position: relative; display: flex; gap: 8px; padding: 12px 14px 0; }
+  #search { flex: 1; min-width: 0; border: 1px solid #d5c8b2; border-radius: 8px; padding: 8px 10px; background: #fff; }
+  #search:focus { outline: 2px solid #b98a94; outline-offset: -1px; border-color: var(--wine); }
+  .lbtn { border: 1px solid #c6b596; background: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 600; color: var(--wine); white-space: nowrap; }
+  .lbtn:hover { background: #f6eedc; }
+  .lbtn.on { background: var(--wine); color: #fff; border-color: var(--wine); }
+  #results { position: absolute; left: 14px; right: 14px; top: calc(100% + 4px); z-index: 6; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.2); max-height: 60vh; overflow: auto; }
+  .res { padding: 8px 11px; cursor: pointer; display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid #f1e9d8; }
+  .res:last-child { border-bottom: 0; }
+  .res:hover, .res.on { background: #f6eedc; }
+  .res b { font-weight: 600; }
+  .res small { color: var(--muted); display: block; }
+  .res .p { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  .res.none { color: var(--muted); cursor: default; background: none; }
+
+  #stage { flex: 1; overflow: auto; background: #6b5d55; padding: 0 22px 22px; min-width: 0; }
+  #stagebar { position: sticky; top: 0; left: 0; z-index: 4; margin: 0 -22px 38px; padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: rgba(74, 63, 57, .96); color: #f1e7d6; font-size: 13px; }
+  .sbtn { font: inherit; font-weight: 600; border: 1px solid rgba(255,255,255,.45); background: none; color: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .sbtn:hover { background: rgba(255,255,255,.12); }
+  .sbtn.on { background: #f2c200; color: #2a2021; border-color: #f2c200; }
+  #preview.moving { touch-action: none; }
+  #preview.moving [data-blk], #preview.moving [data-blk] * { cursor: move !important; user-select: none; -webkit-user-select: none; }
+  #preview.moving .page.editing [data-p]:hover { outline: none; }
+  .mvbox { position: absolute; pointer-events: none; border: 1.2pt dashed rgba(255, 196, 0, .95); border-radius: 2pt; z-index: 5; }
+  .mvbox.sel { border-style: solid; box-shadow: 0 0 0 .8pt rgba(0,0,0,.35); }
+  .mvbox.sel::after { content: attr(data-label); position: absolute; left: -1.2pt; bottom: 100%; font: 600 7.5pt -apple-system, sans-serif; background: #f2c200; color: #2a2021; padding: 1pt 4pt; border-radius: 2pt 2pt 0 0; white-space: nowrap; }
+
+  #history h3 { font-size: 15px; margin: 4px 2px 4px; }
+  #history .day { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 16px 2px 6px; }
+  .ver { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 11px; margin-bottom: 5px; cursor: pointer; }
+  .ver:hover { background: #f6eedc; }
+  .ver.on { border-color: var(--wine); box-shadow: 0 0 0 1px var(--wine); font-weight: 600; }
+  .ver small { margin-left: auto; color: var(--muted); font-weight: 400; }
+  #viewing { background: #fff6d6; border: 1px solid #e6cf7a; color: #5c4a05; border-radius: 10px; padding: 11px 14px; margin: -14px auto 38px; max-width: 760px; font-size: 13.5px; }
+  #viewing[hidden] { display: none; }
+  #viewing b { display: block; font-size: 14.5px; margin-bottom: 3px; }
+  #viewing ul { margin: 6px 0 10px 18px; padding: 0; }
+  #viewing p { margin: 4px 0 10px; }
+  #viewing .go { font: inherit; border: 0; background: var(--wine); color: #fff; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; margin-right: 8px; }
+  #viewing .no { font: inherit; border: 1px solid #c9b25a; background: none; color: inherit; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; }
   #preview { display: flex; flex-direction: column; align-items: center; gap: 30px; width: max-content; margin: 0 auto; }
   #preview .page { box-shadow: 0 3px 16px rgba(0,0,0,.4); flex: none; }
   #preview .page.too-full { box-shadow: 0 0 0 5px var(--bad), 0 3px 16px rgba(0,0,0,.4); }
@@ -88,7 +129,7 @@
   .add:hover { background: #f6eedc; }
   .add.small { width: auto; margin-top: 8px; font-weight: 500; color: var(--muted); }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #23191a; color: #fff; padding: 11px 18px; border-radius: 10px; display: none; max-width: 80vw; box-shadow: 0 6px 24px rgba(0,0,0,.35); z-index: 10; }
-  @media (max-width: 900px) { main { flex-direction: column; } #form { width: 100%; max-height: 50vh; border-right: 0; border-bottom: 1px solid var(--line); } }
+  @media (max-width: 900px) { main { flex-direction: column; } #left { width: 100%; max-height: 50vh; border-right: 0; border-bottom: 1px solid var(--line); } }
 </style>
 </head>
 <body>
@@ -109,8 +150,25 @@
   <button class="btn" id="publish" hidden title="Put this menu on the website for everyone">Publish online</button>
 </header>
 <main>
-  <div id="form"></div>
-  <div id="stage"><div id="preview"></div></div>
+  <div id="left">
+    <div id="searchbar">
+      <input type="search" id="search" placeholder="Search a dish, drink or text…" autocomplete="off" spellcheck="false">
+      <button type="button" class="lbtn" id="hist" hidden title="Look at older versions of the menu and put one back">History</button>
+      <div id="results" hidden></div>
+    </div>
+    <div id="form"></div>
+    <div id="history" hidden></div>
+  </div>
+  <div id="stage">
+    <div id="stagebar">
+      <button type="button" class="sbtn" id="move" title="Move the boxes to another place on the page">Move boxes</button>
+      <span id="movehelp" hidden>Drag a box to move it. The arrow keys move the selected box in small steps (with Shift: bigger steps).</span>
+      <button type="button" class="sbtn" id="moveback" hidden>Put this box back</button>
+      <button type="button" class="sbtn" id="moveall" hidden>Put all boxes back</button>
+    </div>
+    <div id="viewing" hidden></div>
+    <div id="preview"></div>
+  </div>
 </main>
 <div id="toast"></div>
 
@@ -152,6 +210,9 @@
   let locked = false;                 // shared, but no (right) password yet: changes stay on this device
   const paperChoice = {};
   const open = new Set();   // which blocks are folded open
+  let moving = false, sel = '';                       // "Move boxes" is on; the box that is selected in it
+  let viewing = null, viewingAt = 0, viewingId = '';  // an older version being looked at (History)
+  let herePath = '', hereScroll = false;              // what you are editing, so the preview can show it
 
   // ───── loading & saving ─────
   async function load() { const r = await MenuStore.init(); data = r.data; local = r.local; draft = r.draft; shared = r.shared; pending = r.pending; locked = shared && !MenuStore.hasPass(); }
@@ -159,7 +220,7 @@
   const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   function status(s) { $('#status').textContent = s; }
   function touch() { status('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 500); schedulePreview(); }
-  function changed() { record(); touch(); }
+  function changed(key) { record(key); touch(); }
 
   // ───── undo / redo ─────
   // Every change is remembered as "before → after". Undo takes only that change back,
@@ -168,10 +229,10 @@
   let last = '', lastField = '', lastAt = 0;
   function mark() { last = JSON.stringify(data); lastField = ''; undoButtons(); }
   function undoButtons() { $('#undo').disabled = !undoList.length; $('#redo').disabled = !redoList.length; }
-  function record() {
+  function record(key) {
     const a = JSON.stringify(data); if (a === last) return;
     const el = document.activeElement, typing = el && el.dataset && el.dataset.f && $('#form').contains(el);
-    const field = typing ? el.dataset.f + '|' + ((el.closest('[data-path]') || el).dataset.path || '') : '';
+    const field = key || (typing ? el.dataset.f + '|' + ((el.closest('[data-path]') || el).dataset.path || '') : '');
     const t = Date.now();
     if (field && field === lastField && t - lastAt < 1500 && undoList.length) undoList[undoList.length - 1].a = a;   // one stretch of typing = one step
     else { undoList.push({ b: last, a }); if (undoList.length > 200) undoList.shift(); }
@@ -273,6 +334,7 @@
       try {
         const j = JSON.parse(await inp.files[0].text());
         if (!MenuStore.valid(j)) throw 0;
+        if (shared && !confirm('Replace the whole menu (dinner and drinks) with this file, for everyone?')) return;
         data = MenuStore.fill(j); buildForm(); changed(); toast('Menu file loaded.', 4000);
       } catch (e) { toast('That is not a menu file.', 5000); }
     };
@@ -416,7 +478,7 @@
   }
   function drawPreview() {
     const box = $('#preview');
-    MenuRender.render(menu, data, box, { editing: true });
+    MenuRender.render(menu, viewing || data, box, { editing: !viewing });
     zoomToFit();
     const problems = MenuRender.fit(box, menu);
     const labels = {}; LAYOUT[menu].forEach(([, bl]) => bl.forEach(([k, id, label]) => { labels[k === 'text' ? 'texts.' + id : id] = label; }));
@@ -424,15 +486,54 @@
     const warn = $('#warn');
     if (problems.length) {
       warn.style.display = 'block';
-      warn.innerHTML = `<b>Too much for the page</b>` + problems.map((p) => {
+      warn.innerHTML = `<b>${problems.every((p) => p.into) ? 'Boxes are in each other’s way' : 'Too much for the page'}</b>` + problems.map((p) => {
         const d = $(`details[data-block="${menu}.${p.sec}"]`); if (d) d.classList.add('bad');
-        const what = p.kind === 'legend' ? 'has too many rows for its space. Remove a category or shorten a name.'
+        const what = p.into ? `runs into the box “${esc(blkName(p.into))}”. Move one of the two boxes (Move boxes), or make it shorter.`
+          : p.low ? 'sits too low on the page now. Move the box up a little (Move boxes), or remove or hide an item.'
+          : p.kind === 'legend' ? 'has too many rows for its space. Remove a category or shorten a name.'
           : p.kind === 'text' ? 'is too long for its space. Make the text shorter.'
           : 'runs off its space. Remove or hide an item, or shorten a description.';
         return `<a data-goto="${menu}.${p.sec}">${esc(labels[p.sec] || p.sec)}</a> on page ${p.page} ${what}`;
       }).join('<br>');
     } else warn.style.display = 'none';
+    showHere(); paintMove();
   }
+
+  // ───── the preview follows what you are editing ─────
+  function pathOf(el) {     // a field in the form → the thing on the menu it belongs to
+    const f = el && el.dataset && el.dataset.f; if (!f) return '';
+    if (f === 'text' || f === 'title') return el.dataset.path;
+    if (f === 'gtitle') return el.closest('.group').dataset.path;
+    if (el.closest('.leg')) return 'diner.legend';
+    const it = el.closest('.item'); return it ? it.dataset.path : '';
+  }
+  function showHere() {
+    document.querySelectorAll('#preview .here').forEach((e) => e.classList.remove('here'));
+    if (!herePath || viewing) return;
+    const all = [...document.querySelectorAll('#preview [data-p]')];
+    let hits = all.filter((e) => e.dataset.p === herePath);
+    const whole = /^\w+\.(\w+)$/.exec(herePath);        // a whole block was opened: outline its list as well
+    if (whole) hits = hits.concat([...document.querySelectorAll(`#preview .sec[data-sec="${whole[1]}"]`)].filter((e) => !hits.includes(e)));
+    if (!hits.length) hits = all.filter((e) => e.dataset.p.startsWith(herePath + '.')).slice(0, 1);
+    if (!hits.length) return;
+    hits.forEach((e) => e.classList.add('here'));
+    if (!hereScroll) return;
+    hereScroll = false;
+    const st = $('#stage').getBoundingClientRect(), bar = $('#stagebar').offsetHeight + 8;
+    const seen = (e) => { const r = e.getBoundingClientRect(); return r.top >= st.top + bar && r.bottom <= st.bottom - 8; };
+    if (!hits.some(seen)) hits[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function follow(path) { if (!path) return; if (path !== herePath) hereScroll = true; herePath = path; showHere(); }
+  $('#form').addEventListener('focusin', (e) => follow(pathOf(e.target)));
+  $('#form').addEventListener('focusout', () => setTimeout(() => {
+    const el = document.activeElement;
+    if (herePath && !(el && $('#form').contains(el) && pathOf(el))) { herePath = ''; showHere(); }
+  }, 0));
+  $('#form').addEventListener('click', (e) => {     // opening a block shows that part of the menu
+    const sm = e.target.closest('summary'); if (!sm) return;
+    const d = sm.parentNode; setTimeout(() => { if (d.open && d.dataset.block) { herePath = ''; follow(d.dataset.block); } }, 0);
+  });
+
   function goTo(path) {
     const parts = path.split('.');
     const blockKey = parts[1] === 'texts' ? path : parts.slice(0, 2).join('.');
@@ -446,7 +547,7 @@
     if (target.classList.contains('item')) { target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash'); }
     if (focus) setTimeout(() => focus.focus({ preventScroll: true }), 250);
   }
-  $('#preview').addEventListener('click', (e) => { const p = e.target.closest('[data-p]'); if (p) goTo(p.dataset.p); });
+  $('#preview').addEventListener('click', (e) => { if (moving || viewing) return; const p = e.target.closest('[data-p]'); if (p) goTo(p.dataset.p); });
   $('#form').addEventListener('click', (e) => {
     const a = e.target.closest('[data-goto]'); if (a) return goTo(a.dataset.goto);
     const t = e.target.closest('[data-tool]'); if (!t) return;
@@ -471,14 +572,16 @@
     menu = m;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.menu === m));
     $('#paper').value = paperChoice[m] || MenuRender.MENUS[m].paper;
+    sel = ''; herePath = '';
     buildForm(); drawPreview(); $('#stage').scrollTop = 0; $('#form').scrollTop = 0;
+    showViewing();
   }
   $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMenu(b.dataset.menu); });
   $('#save').addEventListener('click', async () => {
     await save();
     if (shared && locked) { asked = true; return askPass(); }
     toast(local ? 'Saved. Your menu is also saved automatically while you work, and a copy is kept every 10 minutes in the data/history folder.'
-      : shared ? 'Saved online for everyone. It is also saved automatically while you work, and the last 60 versions are kept as backups.'
+      : shared ? 'Saved online for everyone. It is also saved automatically while you work. Older versions are under History.'
       : 'Saved on this device. It is also saved automatically while you work. Use "Download menu file" at the bottom left for a backup you can keep.', 7000);
   });
   // never lose the last few keystrokes: save when the tab is closed, hidden or reloaded
@@ -506,6 +609,216 @@
     }
     btn.disabled = false;
   });
+  // ───── search ─────
+  const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let found = [], foundAt = 0;
+  function searchAll(q) {
+    q = norm(q).trim(); if (q.length < 2) return [];
+    const out = [];
+    for (const m of ['diner', 'drinks']) for (const [, blocks] of LAYOUT[m]) for (const [kind, id, label] of blocks) {
+      const where = MenuRender.MENUS[m].label;
+      if (kind === 'sec') data[m].sections[id].groups.forEach((g, gi) => g.items.forEach((it, ii) => {
+        if (norm(it.name + ' ' + it.desc).includes(q)) out.push({ m, path: `${m}.${id}.${gi}.${ii}`, name: it.name || '(no name)', price: it.price, where: `${g.title || label} · ${where}${it.hidden ? ' · hidden' : ''}` });
+      }));
+      else if (kind === 'text' && norm(data[m].texts[id]).includes(q)) out.push({ m, path: `${m}.texts.${id}`, name: label, price: '', where: `Text · ${where}` });
+    }
+    return out.slice(0, 40);
+  }
+  function showResults() {
+    const q = $('#search').value, box = $('#results');
+    found = searchAll(q); foundAt = 0;
+    box.hidden = norm(q).trim().length < 2;
+    box.innerHTML = found.length ? found.map((r, i) => `<div class="res ${i ? '' : 'on'}" data-i="${i}"><span><b>${esc(r.name)}</b><small>${esc(r.where)}</small></span><span class="p">${esc(r.price)}</span></div>`).join('')
+      : `<div class="res none">Nothing found for “${esc(q.trim())}”.</div>`;
+  }
+  function pick(i) {
+    const r = found[i]; if (!r) return;
+    $('#search').value = ''; $('#results').hidden = true; $('#search').blur();
+    if (viewing || !$('#history').hidden) closeHistory();
+    if (r.m !== menu) setMenu(r.m);
+    goTo(r.path);
+  }
+  $('#search').addEventListener('input', showResults);
+  $('#search').addEventListener('focus', () => { if ($('#search').value) showResults(); });
+  $('#search').addEventListener('blur', () => setTimeout(() => { $('#results').hidden = true; }, 180));
+  $('#search').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { $('#search').value = ''; $('#results').hidden = true; return; }
+    if (e.key === 'Enter') { e.preventDefault(); pick(foundAt); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault(); if (!found.length) return;
+    foundAt = (foundAt + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length;
+    document.querySelectorAll('#results .res').forEach((el, i) => { el.classList.toggle('on', i === foundAt); if (i === foundAt) el.scrollIntoView({ block: 'nearest' }); });
+  });
+  $('#results').addEventListener('mousedown', (e) => { const r = e.target.closest('[data-i]'); if (r) { e.preventDefault(); pick(+r.dataset.i); } });
+
+  // ───── move boxes ─────
+  // A box (a heading with its list, a note, the legend…) can be dragged to another spot on its page.
+  // Only how far it was moved is stored (menu.layout), so the design itself stays what it was.
+  const OTHER_BOXES = { label2: 'Small line at the top', label3: 'Small line at the top', label5: 'Small line at the top', label7: 'Small line at the top',
+    concept: 'Het concept', wist: 'Wist je dat?', warmHead: 'Warme dranken (heading and text)', wijnHead: 'Wijnen (heading)', cocktailHead: 'Cocktails & mocktails (heading)', legend: 'Legend' };
+  const P = $('#preview');
+  const blkEls = (id) => [...P.querySelectorAll('[data-blk]')].filter((e) => e.dataset.blk === id);
+  const pageOf = (id) => { const el = blkEls(id)[0]; return el && el.closest('.page'); };
+  const shiftOf = (id) => { const o = (data[menu].layout || {})[id]; return { x: o ? +o.x || 0 : 0, y: o ? +o.y || 0 : 0 }; };
+  function blkName(id) { let n = OTHER_BOXES[id] || ''; if (!n) LAYOUT[menu].forEach(([, bl]) => bl.forEach(([, bid, label]) => { if (bid === id) n = label; })); return n || 'Box'; }
+  let drag = null, hovId = '';
+  function drawBox(id, cls) {
+    const page = pageOf(id), r = page && MenuRender.blockRects(page, menu)[id]; if (!r) return null;
+    const b = document.createElement('div'); b.className = 'mvbox ' + cls; b.dataset.label = blkName(id);
+    b.style.cssText = `left:${r.l - 2}pt;top:${r.t - 2}pt;width:${r.r - r.l + 4}pt;height:${r.b - r.t + 4}pt`;
+    page.appendChild(b); return b;
+  }
+  function paintMove() {
+    P.querySelectorAll('.mvbox').forEach((e) => e.remove()); hovId = '';
+    if (viewing) moving = false;
+    P.classList.toggle('moving', moving);
+    $('#move').classList.toggle('on', moving); $('#move').textContent = moving ? 'Done moving' : 'Move boxes'; $('#move').hidden = !!viewing || !$('#history').hidden;
+    $('#movehelp').hidden = !moving;
+    $('#moveback').hidden = !moving || !sel || !(data[menu].layout || {})[sel];
+    $('#moveall').hidden = !moving || !Object.keys(data[menu].layout || {}).length;
+    if (moving && sel) drawBox(sel, 'sel');
+  }
+  function setMoving(on) { moving = on; if (!on) sel = ''; paintMove(); }
+  function place(id, x, y) { blkEls(id).forEach((el) => { el.style.setProperty('--bx', x + 'pt'); el.style.setProperty('--by', y + 'pt'); }); }
+  function setShift(id, x, y, key) {
+    const lay = data[menu].layout = data[menu].layout || {};
+    if (x || y) lay[id] = { x, y }; else delete lay[id];
+    changed(key); drawPreview();     // drawn right away, so the lists get the room they have in the new spot
+  }
+  P.addEventListener('pointerdown', (e) => {
+    if (!moving || e.button) return;
+    const b = e.target.closest('[data-blk]');
+    if (!b) { if (sel) { sel = ''; paintMove(); } return; }
+    e.preventDefault();
+    const id = b.dataset.blk, page = b.closest('.page'), o = shiftOf(id);
+    sel = id; paintMove();
+    drag = { id, page, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, x: o.x, y: o.y, moved: false,
+      rect: MenuRender.blockRects(page, menu)[id], scale: page.getBoundingClientRect().width / MenuRender.MENUS[menu].w };
+    try { P.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  P.addEventListener('pointermove', (e) => {
+    if (!moving) return;
+    if (!drag) {       // just pointing: outline the box under the mouse
+      const b = e.target.closest && e.target.closest('[data-blk]'), id = b ? b.dataset.blk : '';
+      if (id !== hovId) { hovId = id; P.querySelectorAll('.mvbox.hov').forEach((x) => x.remove()); if (id && id !== sel) drawBox(id, 'hov'); }
+      return;
+    }
+    const def = MenuRender.MENUS[menu], r = drag.rect;
+    let dx = (e.clientX - drag.sx) / drag.scale, dy = (e.clientY - drag.sy) / drag.scale;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;    // a click, not a drag
+    drag.moved = true;
+    dx = Math.max(-r.l, Math.min(def.w - r.r, dx)); dy = Math.max(-r.t, Math.min(def.h - r.b, dy));   // the whole box stays on the page
+    let x = Math.round((drag.ox + dx) * 2) / 2, y = Math.round((drag.oy + dy) * 2) / 2;
+    if (Math.abs(x) < 2.5) x = 0; if (Math.abs(y) < 2.5) y = 0;      // close to where it came from: it clicks back into place
+    drag.x = x; drag.y = y; place(drag.id, x, y);
+    const box = drag.page.querySelector('.mvbox.sel');
+    if (box) { box.style.left = (r.l + x - drag.ox - 2) + 'pt'; box.style.top = (r.t + y - drag.oy - 2) + 'pt'; }
+  });
+  const drop = (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    try { P.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (d.moved && (d.x !== d.ox || d.y !== d.oy)) setShift(d.id, d.x, d.y); else if (d.moved) drawPreview();
+  };
+  P.addEventListener('pointerup', drop); P.addEventListener('pointercancel', drop);
+  document.addEventListener('keydown', (e) => {
+    if (!moving) return;
+    if (e.key === 'Escape') { setMoving(false); return; }
+    const step1 = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!step1 || !sel || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')) return;
+    const page = pageOf(sel), r = page && MenuRender.blockRects(page, menu)[sel]; if (!r) return;
+    e.preventDefault();
+    const def = MenuRender.MENUS[menu], o = shiftOf(sel), k = e.shiftKey ? 10 : 1;
+    const dx = Math.max(-r.l, Math.min(def.w - r.r, step1[0] * k)), dy = Math.max(-r.t, Math.min(def.h - r.b, step1[1] * k));
+    setShift(sel, Math.round((o.x + dx) * 2) / 2, Math.round((o.y + dy) * 2) / 2, 'move|' + sel);
+  });
+  $('#move').addEventListener('click', () => setMoving(!moving));
+  $('#moveback').addEventListener('click', () => { if (sel) setShift(sel, 0, 0); });
+  $('#moveall').addEventListener('click', () => {
+    if (!confirm(`Put all boxes of the ${MenuRender.MENUS[menu].label.toLowerCase()} back where they were in the original design?`)) return;
+    data[menu].layout = {}; changed(); drawPreview();
+  });
+
+  // ───── history: look at an older version, and put it back ─────
+  let versions = null;
+  const hhmm = (at) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const when = (at) => new Date(at).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + hhmm(at);
+  function dayName(d) {
+    const today = new Date(), y = new Date(Date.now() - 864e5);
+    return d.toDateString() === today.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function renderHistory() {
+    const h = $('#history');
+    let html = `<h3>Older versions</h3>`;
+    if (!versions) html += `<p class="hint">The list could not be loaded. Check the internet connection and press History again.</p>`;
+    else if (!versions.length) html += `<p class="hint">No older versions yet. They appear here once the menu has been saved.</p>`;
+    else html += `<p class="hint">Click a moment to see the menu as it was then. Nothing changes until you press “Put this version back”.</p>`;
+    let day = '';
+    const perMinute = {}; (versions || []).forEach((v) => { const k = Math.floor(v.at / 6e4); perMinute[k] = (perMinute[k] || 0) + 1; });
+    (versions || []).forEach((v, i) => {
+      const d = new Date(v.at), dk = d.toDateString();
+      if (dk !== day) { day = dk; html += `<div class="day">${esc(dayName(d))}</div>`; }
+      const note = !local && i === 0 ? 'the menu now' : /^menu-data /.test(v.id) ? 'when a PDF was made' : /^before website /.test(v.id) ? 'before getting the website menu' : '';
+      html += `<button type="button" class="ver ${v.id === viewingId ? 'on' : ''}" data-ver="${i}">${esc(perMinute[Math.floor(v.at / 6e4)] > 1 ? new Date(v.at).toLocaleTimeString() : hhmm(v.at))}${note ? `<small>${note}</small>` : ''}</button>`;
+    });
+    h.innerHTML = html;
+  }
+  async function openHistory() {
+    herePath = ''; showHere();
+    $('#form').hidden = true; $('#history').hidden = false; setMoving(false); $('#hist').classList.add('on'); $('#hist').textContent = 'Close history';
+    $('#history').innerHTML = `<h3>Older versions</h3><p class="hint">Loading…</p>`;
+    try { if (saveTimer) await save(); else if (saving) await saving; versions = await MenuStore.history(); } catch (e) { versions = null; }
+    if (!$('#history').hidden) renderHistory();
+  }
+  function closeHistory() {
+    viewing = null; viewingId = ''; versions = null;
+    $('#history').hidden = true; $('#form').hidden = false; $('#hist').classList.remove('on'); $('#hist').textContent = 'History';
+    buildForm(); drawPreview(); showViewing();
+  }
+  // In plain words: what is different between the version you are looking at and the menu now.
+  function differences(then, cur) {
+    const out = [], names = (m) => { const r = {}; Object.entries(m.sections).forEach(([sid, sc]) => sc.groups.forEach((g) => g.items.forEach((it) => { if ((it.name || '').trim()) r[sid + '|' + it.name.trim()] = it; }))); return r; };
+    const A = names(then), B = names(cur), nm = (k) => k.slice(k.indexOf('|') + 1);
+    const few = (a) => a.slice(0, 8).join(', ') + (a.length > 8 ? ` and ${a.length - 8} more` : '');
+    const back = Object.keys(A).filter((k) => !(k in B)).map(nm), gone = Object.keys(B).filter((k) => !(k in A)).map(nm);
+    const diff = Object.keys(A).filter((k) => k in B && (A[k].price !== B[k].price || A[k].desc !== B[k].desc || !!A[k].hidden !== !!B[k].hidden || !MenuStore.same((A[k].dots || []).slice().sort(), (B[k].dots || []).slice().sort())))
+      .map((k) => (A[k].price !== B[k].price ? `${nm(k)} (${A[k].price || 'no price'} then, ${B[k].price || 'no price'} now)` : nm(k)));
+    if (back.length) out.push(`On the menu then, not now: ${few(back)}`);
+    if (gone.length) out.push(`On the menu now, not then: ${few(gone)}`);
+    if (diff.length) out.push(`Different then: ${few(diff)}`);
+    const texts = Object.keys(cur.texts).filter((k) => (then.texts[k] || '') !== (cur.texts[k] || '')).length;
+    if (texts) out.push(`${texts} text${texts === 1 ? ' was' : 's were'} different`);
+    if (!MenuStore.same(then.legend || [], cur.legend || [])) out.push('The allergy categories were different');
+    if (!MenuStore.same(then.layout || {}, cur.layout || {})) out.push('Boxes were in a different place');
+    if (!out.length && !MenuStore.same(then, cur)) out.push('Small differences (the order of dishes, or a heading)');
+    return out;
+  }
+  function showViewing() {
+    const box = $('#viewing'); box.hidden = !viewing; if (!viewing) return;
+    const name = MenuRender.MENUS[menu].label.toLowerCase(), lines = differences(viewing[menu], data[menu]);
+    box.innerHTML = `<b>You are looking at the ${name} of ${esc(when(viewingAt))}</b>` +
+      (lines.length ? `Compared with the menu now:<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button type="button" class="go" data-h="restore">Put this version back</button>`
+        : `<p>The ${name} was the same then as it is now.</p>`) +
+      `<button type="button" class="no" data-h="close">Back to the menu now</button>`;
+  }
+  $('#hist').addEventListener('click', () => ($('#history').hidden ? openHistory() : closeHistory()));
+  $('#history').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ver]'); if (!b || !versions) return;
+    const v = versions[+b.dataset.ver];
+    try { viewing = await MenuStore.version(v.id); viewingAt = v.at; viewingId = v.id; }
+    catch (err) { toast('That version could not be opened.', 5000); return; }
+    renderHistory(); drawPreview(); showViewing(); $('#stage').scrollTop = 0;
+  });
+  $('#viewing').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-h]'); if (!b) return;
+    if (b.dataset.h === 'restore') {
+      const name = MenuRender.MENUS[menu].label.toLowerCase();
+      if (!confirm(`Put the ${name} of ${when(viewingAt)} back?${shared ? ' This changes it for everyone.' : ''}\n\nYou can still take it back with Undo.`)) return;
+      data[menu] = clone(viewing[menu]); closeHistory(); changed();
+      toast(`The ${name} of ${when(viewingAt)} is back. Undo takes you to where you were.`, 7000);
+    } else closeHistory();
+  });
+
   // ───── Mac app ↔ website ─────
   const SITE = 'tafelaar-menu-site', SITEPASS = 'tafelaar-menu-pass';
   const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return v || ''; };
@@ -566,7 +879,7 @@
   });
 
   load().then(async () => {
-    $('#publish').hidden = !local; mark();
+    $('#publish').hidden = !local; $('#hist').hidden = !(local || shared); mark();
     setMenu('diner');
     status(draft ? 'Saved on this device' : shared ? 'Shared menu – everyone sees your changes' : '');
     if (pending && confirm('This device still has changes that were never saved online. Use them now?\n\nOK = put them in the shared menu\nCancel = throw them away')) {
