@@ -52,6 +52,11 @@
     const legend = rows.length ? `<div class="legend" data-p="diner.legend" data-below="kazen" data-blk="legend"${shift(m, 'legend')}>` + rows.map((l) =>
       `<div class="row"><i class="dot" style="background:${colour(l.color)}"></i><div>${esc(l.label)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</div></div>`).join('') + `</div>` : '';
 
+    // the Instagram name under the logo on the back page (nothing is shown when the text is empty)
+    const insta = T.instagram && T.instagram.trim() ? blk('instagram', `<div class="abs social" data-p="diner.texts.instagram" style="${pos(229, 329)}">` +      // 229 = the middle of the logo above it
+      `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.3"/><circle class="pt" cx="17.4" cy="6.6" r="1.3"/></svg>` +
+      `<span class="bevan">${esc(T.instagram.trim())}</span></div>`) : '';
+
     const p1 = box(15, 17.25, 406.5, 578.25, '', `<img src="assets/diner-cover.png" style="width:100%;height:100%;display:block">`);
 
     const p2 = box(0, 0, 158, 612, 'panel') + frame + blk('label2', label(186, 'topLabel')) +
@@ -97,7 +102,7 @@
       { name: 'Koud, klassiekers & warm', html: p5 },
       { name: 'Divider', html: divider(box(0, 0, 437.1, 612, 'panel') + box(184, 152, 253, 460, '', '', 'background:var(--tan)')) },
       { name: 'Desserts', html: p7 },
-      { name: 'Divider', html: divider(box(0, 0, 239, 612, 'panel')) }
+      { name: 'Back page', html: divider(box(0, 0, 239, 612, 'panel')) + insta }
     ];
   }
 

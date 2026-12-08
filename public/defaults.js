@@ -19,7 +19,8 @@
           'Wist je dat we bij De Tafelaar ook catering verzorgen voor alle soorten evenementen? Van (kantoor)lunch tot borrel of diner, we denken graag mee. En als je een fijne plek zoekt: onze locatie is ook te boeken voor leuke partijen!\n' +
           'Nieuwsgierig naar de opties (catering of zaal)? Laat het even weten.',
         legendNote: '1,50 extra',
-        allergenNote: 'Voor allergieën: vraag onze bediening'
+        allergenNote: 'Voor allergieën: vraag onze bediening',
+        instagram: '@tafelaaramersfoort'      // under the logo on the back page; leave empty to hide it
       },
       // the coloured dots behind the dishes; shown as a list in the box on page 3
       legend: [

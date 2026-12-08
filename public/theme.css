@@ -62,6 +62,12 @@
 .diner .anote { position: absolute; left: 26pt; width: 384pt; top: 587pt; height: 23pt; display: flex; align-items: center; justify-content: center;
   text-align: center; font-size: 9pt; line-height: 10.6pt; color: var(--wine); }
 .diner .anote .bevan { transform-origin: 50% 50%; }
+/* Instagram name under the logo on the back page: centred on its "left", as wide as its text, and a long text wraps inside the frame */
+.diner .social { display: flex; align-items: center; gap: 5pt; width: max-content; max-width: 342pt; font-size: 12pt; line-height: 15pt; color: var(--wine);
+  transform: translateX(-50%) scaleX(.917); transform-origin: 50% 50%; }   /* same narrowed letters as the other headings */
+.diner .social svg { width: 13pt; height: 13pt; flex: none; fill: none; stroke: currentColor; stroke-width: 2.3; transform: scaleX(1.0905); }   /* …but the icon stays round */
+.diner .social svg .pt { fill: currentColor; stroke: none; }
+.diner .social .bevan { transform: none; min-width: 0; text-align: center; overflow-wrap: anywhere; }
 
 /* ───────────── DRINKS (A4, 595.28 × 841.89 pt) ───────────── */
 .page.drinks {
