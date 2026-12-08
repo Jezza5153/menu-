@@ -202,8 +202,7 @@
       ['Page 2 · Concept', [['text', 'topLabel', 'Small line at the top of the pages'], ['text', 'concept', 'Concept text', 1], ['sec', 'arrangementen', 'Arrangementen']]],
       ['Page 3 · Borrel', [['text', 'dayLabel', 'Small line at the top'], ['sec', 'kazen', 'Kazen'], ['sec', 'charcuterie', 'Charcuterie'], ['sec', 'borrel', 'Borrel']]],
       ['Page 5 · Dishes', [['sec', 'koud', 'Koud'], ['sec', 'klassiekers', 'Klassiekers'], ['sec', 'warm', 'Warm']]],
-      ['Page 7 · Desserts', [['sec', 'desserts', 'Desserts'], ['text', 'wistTitle', '"Wist je dat?" title'], ['text', 'wist', '"Wist je dat?" text', 1]]],
-      ['Page 8 · Back page', [['text', 'instagram', 'Instagram name under the logo (empty = not shown)']]],
+      ['Page 7 · Desserts', [['sec', 'desserts', 'Desserts'], ['text', 'wistTitle', '"Wist je dat?" title'], ['text', 'wist', '"Wist je dat?" text', 1], ['text', 'instagram', 'Instagram name in the "Wist je dat?" box (empty = not shown)']]],
       ['Allergies & diets', [['legend', 'legend', 'Coloured dots (legend box on page 3)'], ['text', 'allergenNote', 'Allergy line at the bottom of the pages']]]
     ],
     drinks: [
@@ -679,7 +678,7 @@
   // A box (a heading with its list, a note, the legend…) can be dragged to another spot on its page.
   // Only how far it was moved is stored (menu.layout), so the design itself stays what it was.
   const OTHER_BOXES = { label2: 'Small line at the top', label3: 'Small line at the top', label5: 'Small line at the top', label7: 'Small line at the top',
-    concept: 'Het concept', wist: 'Wist je dat?', warmHead: 'Warme dranken (heading and text)', wijnHead: 'Wijnen (heading)', cocktailHead: 'Cocktails & mocktails (heading)', legend: 'Legend', instagram: 'Instagram name' };
+    concept: 'Het concept', wist: 'Wist je dat?', warmHead: 'Warme dranken (heading and text)', wijnHead: 'Wijnen (heading)', cocktailHead: 'Cocktails & mocktails (heading)', legend: 'Legend' };
   const P = $('#preview');
   const blkEls = (id) => [...P.querySelectorAll('[data-blk]')].filter((e) => e.dataset.blk === id);
   const pageOf = (id) => { const el = blkEls(id)[0]; return el && el.closest('.page'); };

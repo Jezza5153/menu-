@@ -62,12 +62,12 @@
 .diner .anote { position: absolute; left: 26pt; width: 384pt; top: 587pt; height: 23pt; display: flex; align-items: center; justify-content: center;
   text-align: center; font-size: 9pt; line-height: 10.6pt; color: var(--wine); }
 .diner .anote .bevan { transform-origin: 50% 50%; }
-/* Instagram name under the logo on the back page: centred on its "left", as wide as its text, and a long text wraps inside the frame */
-.diner .social { display: flex; align-items: center; gap: 5pt; width: max-content; max-width: 342pt; font-size: 12pt; line-height: 15pt; color: var(--wine);
-  transform: translateX(-50%) scaleX(.917); transform-origin: 50% 50%; }   /* same narrowed letters as the other headings */
-.diner .social svg { width: 13pt; height: 13pt; flex: none; fill: none; stroke: currentColor; stroke-width: 2.3; transform: scaleX(1.0905); }   /* …but the icon stays round */
+/* Instagram: a wine strip at the bottom of the "Wist je dat?" box with the logo and the name in white, like the headings. "top" is the line it stands on; a long name makes it taller. */
+.diner .social { display: flex; align-items: center; justify-content: center; gap: 5pt; min-height: 27pt; padding: 5pt 8pt; background: var(--wine); color: #fff; transform: translateY(-100%); }
+.diner .social svg { display: block; flex: none; width: 13.5pt; height: 13.5pt; fill: none; stroke: currentColor; stroke-width: 2.2; }
 .diner .social svg .pt { fill: currentColor; stroke: none; }
-.diner .social .bevan { transform: none; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+/* the name in the same narrowed Bevan as the headings; "zoom" (not a sideways squeeze) so it stays exactly in the middle */
+.diner .social .bevan { display: block; min-width: 0; font-size: 11pt; font-weight: normal; line-height: 1.15; text-align: center; overflow-wrap: anywhere; zoom: .917; transform: scaleY(1.0905); transform-origin: 50% 50%; }
 
 /* ───────────── DRINKS (A4, 595.28 × 841.89 pt) ───────────── */
 .page.drinks {

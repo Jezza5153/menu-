@@ -20,7 +20,7 @@
           'Nieuwsgierig naar de opties (catering of zaal)? Laat het even weten.',
         legendNote: '1,50 extra',
         allergenNote: 'Voor allergieën: vraag onze bediening',
-        instagram: '@tafelaaramersfoort'      // under the logo on the back page; leave empty to hide it
+        instagram: '@tafelaaramersfoort'      // with the Instagram logo at the bottom of the "Wist je dat?" box; leave empty to hide it
       },
       // the coloured dots behind the dishes; shown as a list in the box on page 3
       legend: [
