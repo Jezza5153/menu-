@@ -82,19 +82,19 @@
     const p5 = box(279, 0, 158.1, 612, 'panel') + frame + blk('label5', label(178, 'topLabel')) +
       blk('koud', t(34, 29, 25.7, 'bevan', S.koud.title, { p: 'diner.koud', style: 'color:var(--wine)' })) +
       blk('warm', box(281, 34, 122, 38, 'wine') + t(304, 34, 20.5, 'bevan outline', S.warm.title, { p: 'diner.warm', outline: 1 })) +
-      blk('koud', sec(M, m, 'koud', { x: 26, y: 75, w: 196, pw: 50, minH: 199, pt: 11, gap: 14, cls: 'card', limit: 300 })) +
-      blk('klassiekers', t(25, 307, 15.6, 'bevan', S.klassiekers.title, { p: 'diner.klassiekers', style: 'color:var(--wine)' }) +
+      blk('koud', sec(M, m, 'koud', { x: 26, y: 75, w: 199, pw: 50, minH: 199, pt: 11, gap: 14, cls: 'card', limit: 300 })) +      // as wide as Klassiekers, so the two price columns are in one line
+      blk('klassiekers', t(25.55, 307, 15.6, 'bevan', S.klassiekers.title, { p: 'diner.klassiekers', style: 'color:var(--wine)' }) +
         sec(M, m, 'klassiekers', { x: 26, y: 333, w: 199, pw: 50, minH: 240, cls: 'card', limit: 580 })) +
-      blk('warm', sec(M, m, 'warm', { x: 228, y: 101, w: 181, pw: 30, pl: 0, gap: 28, cls: 'right', limit: 580 })) + anote;
+      blk('warm', sec(M, m, 'warm', { x: 228, y: 101, w: 181, pw: 36, pl: 0, gap: 28, cls: 'right', limit: 580 })) + anote;      // the prices end under the right edge of the WARM box
 
     const p7 = box(176, 0, 261.1, 612, 'panel') + frame + blk('label7', label(164, 'topLabel')) +
       blk('desserts', box(26, 69, 280, 40, 'wine') + t(29, 68, 28.2, 'bevan outline', S.desserts.title, { p: 'diner.desserts', outline: 1 }) +
         box(28, 112, 88, 2, '', '', 'background:#fff') +
         sec(M, m, 'desserts', { x: 26, y: 117, w: 221, pw: 52, minH: 242, cls: 'card', limit: 580 })) +
-      blk('wist', box(248, 269, 163, 55, 'frame') + box(248, 323, 163, 226, 'frame') +
-        `<div class="t bevan" data-p="diner.texts.wistTitle" style="${pos(248, 274, 163)}text-align:center;font-size:23.1pt;color:var(--wine);transform-origin:50% 0">${esc(T.wistTitle)}</div>` +
-        `<div class="para" data-p="diner.texts.wist" style="${pos(256.5, 338, 146)}">${esc(T.wist)}</div>` +
-        insta(248, 549, 163)) + anote;      // as wide as the box, standing on its bottom line
+      blk('wist', box(248, 269, 162, 55, 'frame') + box(248, 323, 162, 226, 'frame') +      // its right line lies exactly on the frame line of the page
+        `<div class="t bevan" data-p="diner.texts.wistTitle" style="${pos(248, 274, 162)}text-align:center;font-size:23.1pt;color:var(--wine);transform-origin:50% 0">${esc(T.wistTitle)}</div>` +
+        `<div class="para" data-p="diner.texts.wist" style="${pos(256, 338, 146)}">${esc(T.wist)}</div>` +
+        insta(248, 549, 162)) + anote;      // as wide as the box, standing on its bottom line
 
     return [
       { name: 'Cover', html: p1 },
@@ -113,20 +113,22 @@
     const T = m.texts, S = m.sections, M = 'drinks', blk = mover(m);
     const frame = box(18, 22, 560, 793, 'frame');
     const foot = `<div class="foot bern" data-p="drinks.texts.footer"><span class="fs">${esc(T.footer)}</span></div>`;
-    const img = (src, x, y, w, h) => `<img class="abs" draggable="false" src="assets/${src}" style="${pos(x, y, w, h)}object-fit:cover">`;
+    // The glasses and the cup were cut out of the original together with a piece of the line or box they touch.
+    // "clip" trims that piece off again, so it does not show as a thicker stretch next to the real line.
+    const img = (src, x, y, w, h, clip) => `<img class="abs" draggable="false" src="assets/${src}" style="${pos(x, y, w, h)}object-fit:cover${clip ? `;clip-path:inset(${clip})` : ''}">`;
     const note = (key, x, y, w, h, style) => `<div class="note bern" data-p="drinks.texts.${key}" style="${pos(x, y, w)}min-height:${h}pt;${style}"><div class="sq">${esc(T[key])}</div></div>`;
 
-    const p1 = frame + img('logo.png', 494.7, 31.5, 73.8, 57.7) + img('wineglass.png', 130, 204, 86, 93) +
-      t(91, 307, 61, 'bern', 'DE', { style: 'color:var(--wine);letter-spacing:2.2pt' }) + box(164, 296, 343, 90, 'wine') +
-      t(170, 307, 61, 'bern hollow', 'DRANKKAART', { style: '-webkit-text-stroke-width:1pt;letter-spacing:2.2pt' }) +
+    const p1 = frame + img('logo.png', 494.7, 31.5, 73.8, 57.7) + img('wineglass.png', 130, 204, 86, 93, '0 0 1pt 0') +
+      t(91, 307, 61, 'bern', 'DE', { style: 'color:var(--wine);letter-spacing:2.2pt;--hx:.6' }) + box(164, 296, 343, 90, 'wine') +
+      t(170, 307, 61, 'bern hollow', 'DRANKKAART', { style: '-webkit-text-stroke-width:1pt;letter-spacing:2.2pt;--hx:.6' }) +
       `<div class="blurb" data-p="drinks.texts.intro" style="${pos(70, 520, 455)}text-align:center;line-height:18.2pt;--sx:.867"><div class="sq">${esc(T.intro)}</div></div>` + foot;
 
     const p2 = box(343, 0, 253, 842, 'panel') + box(70, 568, 361, 274, 'panel') + frame +
-      blk('koud', t(23, 30, 30, 'bern', S.koud.title, { p: 'drinks.koud', style: 'color:#040505' })) +
+      blk('koud', t(23, 30, 30, 'bern', S.koud.title, { p: 'drinks.koud', style: 'color:#040505;--hx:.588' })) +
       `<div class="rule" style="${pos(217, 39, 361)}"></div><div class="rule" style="${pos(217, 46, 361)}"></div>` +
       blk('koud', sec(M, m, 'koud', { x: 18, y: 71, w: 190, pw: 31, minH: 627, pl: 5, tr: 16, cls: 'card', limit: 775 })) +
-      blk('warmHead', box(218, 96, 172, 64, '', '', 'background:var(--brown)') + img('coffeecup.png', 343, 36, 67, 61) +
-        t(251, 101, 48, 'bern', '', { html: '<span class="hollow">WARME</span> DRANKEN', style: 'color:var(--wine)' }) +
+      blk('warmHead', box(218, 96, 172, 64, '', '', 'background:var(--brown)') + img('coffeecup.png', 343, 36, 67, 61, '12.8pt 0 1pt 0') +
+        t(251, 101, 48, 'bern', '', { html: '<span class="hollow">WARME</span> DRANKEN', style: 'color:var(--wine);--hx:.567' }) +
         `<div class="blurb bern" data-p="drinks.texts.warmBlurb" style="${pos(218, 167, 352)}"><div class="sq">${esc(T.warmBlurb)}</div></div>`) +
       blk('koffie', sec(M, m, 'koffie', { x: 217, y: 230, w: 161, pw: 31, minH: 388, st: -1, limit: 668 })) +
       blk('specialeKoffie', sec(M, m, 'specialeKoffie', { x: 395, y: 230, w: 171, pw: 35, minH: 388, st: -1, limit: 668 })) +
@@ -136,24 +138,25 @@
     const p3 = box(179, 0, 417, 275, 'panel') + frame +
       blk('wijnLinks', sec(M, m, 'wijnLinks', { x: 28, y: 132, w: 280, pw: 35, minH: 620, st: 7, tr: 8, limit: 775 })) +
       blk('wijnRechts', sec(M, m, 'wijnRechts', { x: 328, y: 32, w: 251, pw: 39, minH: 294, st: -10, limit: 405 })) +
-      blk('wijnHead', box(113, 93, 195, 48, 'wine') + img('wineglass2.png', 68, 14, 98, 80) +
-        t(113, 88, 45.6, 'bern', 'WIJNEN', { style: 'color:#fff;left:159pt;transform:scaleX(.948);transform-origin:0 0' })) +
+      blk('wijnHead', box(113, 93, 195, 48, 'wine') + img('wineglass2.png', 68, 14, 98, 80, '9.2pt 0 0 0') +
+        t(113, 88.3, 48, 'bern', 'WIJNEN', { style: 'color:#fff;left:159pt;transform:scaleX(.901);transform-origin:0 0;--hx:.522' })) +
       blk('wineNote1', note('wineNote1', 312, 414, 259, 58, 'background:var(--wine);border-radius:24pt;padding:8pt 14pt;text-align:center;font-size:13.2pt;line-height:19pt;')) +
       blk('wineNote2', note('wineNote2', 312, 506, 259, 79, 'background:var(--wine);border-radius:24pt;padding:11pt 5pt 11pt 9pt;font-size:13.2pt;line-height:19pt;')) + foot;
 
-    const p4 = blk('beerBlurb', box(15, 542, 315, 167, 'panel')) + frame +
-      blk('bieren', t(18, 45, 48, 'bern', S.bieren.title, { p: 'drinks.bieren', style: 'color:#040505' }) +
-        sec(M, m, 'bieren', { x: 16, y: 96, w: 259, pw: 32, minH: 407, pl: 9, pt: 1, cls: 'card', limit: 535 })) +
-      blk('beerBlurb', `<div class="blurb bern" data-p="drinks.texts.beerBlurb" style="${pos(23, 545, 297)}font-size:13.4pt;line-height:19.8pt"><div class="sq">${esc(T.beerBlurb)}</div></div>`) +
-      blk('sterk', t(342, 87, 36, 'bern', S.sterk.title, { p: 'drinks.sterk', style: 'color:#040505' }) +
-        sec(M, m, 'sterk', { x: 342, y: 126, w: 234, pw: 31, minH: 584, pl: 11, pt: 4, cls: 'card', limit: 775 })) + foot;
+    // pages 4 and 5 stood 2 pt further left in the original than the frame that all pages share here; they are set 2 pt to the right so their boxes end on the frame lines
+    const p4 = blk('beerBlurb', box(18, 542, 314, 167, 'panel')) + frame +
+      blk('bieren', t(20, 45, 48, 'bern', S.bieren.title, { p: 'drinks.bieren', style: 'color:#040505;--hx:.577' }) +
+        sec(M, m, 'bieren', { x: 18, y: 96, w: 259, pw: 32, minH: 407, pl: 9, pt: 1, cls: 'card', limit: 535 })) +
+      blk('beerBlurb', `<div class="blurb bern" data-p="drinks.texts.beerBlurb" style="${pos(25, 545, 297)}font-size:13.4pt;line-height:19.8pt"><div class="sq">${esc(T.beerBlurb)}</div></div>`) +
+      blk('sterk', t(344, 87, 36, 'bern', S.sterk.title, { p: 'drinks.sterk', style: 'color:#040505;--hx:.577' }) +
+        sec(M, m, 'sterk', { x: 344, y: 126, w: 234, pw: 31, minH: 584, pl: 11, pt: 4, cls: 'card', limit: 775 })) + foot;
 
     const p5 = box(211, 0, 385, 666, 'panel') + frame +
-      blk('cocktailHead', box(16, 87, 323, 71, '', '', 'background:var(--dark)') + img('cocktailglass.png', 296, 30, 88, 58) +
-        t(23, 98, 36.2, 'bern hollow', 'COCKTAILS&MOCKTAILS', { style: 'transform:scaleX(.973);transform-origin:0 0' })) +
-      blk('cocktails', sec(M, m, 'cocktails', { x: 21, y: 177, w: 271, pw: 40, st: 19, sb: -6, limit: 775 })) +
-      blk('mocktails', sec(M, m, 'mocktails', { x: 308, y: 177, w: 268, pw: 40, st: 19, sb: -6, limit: 370 })) +
-      blk('cocktailNote', note('cocktailNote', 329, 378, 203, 135, 'background:var(--dark);padding:4pt 6pt 6pt 7pt;font-size:13.8pt;line-height:20.1pt;')) + foot;
+      blk('cocktailHead', box(18, 87, 323, 71, '', '', 'background:var(--dark)') + img('cocktailglass.png', 298, 30, 88, 58, '0 0 .7pt 0') +
+        t(25, 98, 36.2, 'bern hollow', 'COCKTAILS&MOCKTAILS', { style: 'transform:scaleX(.973);transform-origin:0 0;--hx:.574' })) +
+      blk('cocktails', sec(M, m, 'cocktails', { x: 23, y: 177, w: 271, pw: 40, st: 19, sb: -6, limit: 775 })) +
+      blk('mocktails', sec(M, m, 'mocktails', { x: 310, y: 177, w: 268, pw: 40, st: 19, sb: -6, limit: 370 })) +
+      blk('cocktailNote', note('cocktailNote', 331, 378, 203, 135, 'background:var(--dark);padding:4pt 6pt 6pt 7pt;font-size:13.8pt;line-height:20.1pt;')) + foot;
 
     return [
       { name: 'Cover', html: p1 },
@@ -277,6 +280,22 @@
       page.querySelectorAll('.social').forEach((n) => {
         const tx = page.querySelector('[data-p="diner.texts.wist"]'), top = ((n.getBoundingClientRect().top - pr.top) / pr.height) * H;
         if (tx && bottom(tx) > top - 3) problems.push({ page: +page.dataset.page, sec: 'texts.wist', kind: 'text' });
+      });
+      // a price that is wider than its column (12,50 where there was room for 8,75) is narrowed until it stays inside
+      const air = pr.width / W * 0.75;
+      page.querySelectorAll('.it .pr').forEach((p) => {
+        p.style.transform = ''; p.style.transformOrigin = '';
+        if (!p.textContent.trim()) return;
+        const rg = document.createRange(); rg.selectNodeContents(p);
+        const c = p.getBoundingClientRect(), k = rg.getBoundingClientRect();
+        if (!c.width || !k.width) return;
+        const right = getComputedStyle(p).textAlign === 'right';
+        const room = right ? k.right - c.left - air : c.width - 2 * air;
+        if (k.width <= room + 0.05) return;
+        // squeeze it around the point that leaves it where it belongs: in the middle of the column, or (right-aligned prices) ending where it ended
+        const s = Math.max(0.6, room / k.width), left = right ? k.right - k.width * s : c.left + (c.width - k.width * s) / 2, x0 = (left - k.left * s) / (1 - s);
+        p.style.transformOrigin = ((x0 - c.left) / c.width * 100).toFixed(2) + '% 50%';
+        p.style.transform = `scaleX(${s.toFixed(4)})`;
       });
       // the line under the frame has room for two lines of text
       page.querySelectorAll('.anote > span').forEach((n) => {

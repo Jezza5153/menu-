@@ -135,6 +135,9 @@
   #ask .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   #ask button { font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 16px; cursor: pointer; border: 1px solid #c6b596; background: #fff; color: var(--wine); }
   #ask button.go { background: var(--wine); color: #fff; border-color: var(--wine); }
+  #newer { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 12px; background: #fff6d6; border: 1px solid #e6cf7a; color: #5c4a05; padding: 9px 10px 9px 16px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.3); font-size: 13.5px; max-width: 92vw; }
+  #newer[hidden] { display: none; }
+  #newer button { font: inherit; font-weight: 600; border: 0; background: var(--wine); color: #fff; border-radius: 8px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #23191a; color: #fff; padding: 11px 18px; border-radius: 10px; display: none; max-width: 80vw; box-shadow: 0 6px 24px rgba(0,0,0,.35); z-index: 10; }
   @media (max-width: 900px) { main { flex-direction: column; } #left { width: 100%; max-height: 50vh; border-right: 0; border-bottom: 1px solid var(--line); } }
 </style>
@@ -178,6 +181,7 @@
   </div>
 </main>
 <div id="toast"></div>
+<div id="newer" hidden><span>The menu maker has been improved.</span><button type="button">Load the new version</button></div>
 <dialog id="ask"><form method="dialog">
   <p id="askText"></p>
   <input type="password" id="askInput" autocomplete="current-password">
@@ -610,8 +614,39 @@
   // never lose the last few keystrokes: save when the tab is closed, hidden or reloaded
   const flush = () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; MenuStore.save(data, true).catch(() => {}); } };
   window.addEventListener('pagehide', flush);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else sync(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { sync(); lookForNewer(true); } });
   setInterval(sync, 10000);
+
+  // ───── a newer menu maker ─────
+  // The menu maker itself is improved now and then. A tab that was opened before that keeps the old one
+  // (old look, old places) until the page is loaded again. So ask the website now and then whether its
+  // files have changed, and load the new ones: by itself when you come back to the tab and nothing is
+  // waiting to be saved, otherwise with the yellow bar.
+  const PARTS = [location.pathname, 'render.js', 'theme.css', 'store.js', 'defaults.js'], AGAIN = 'tafelaar-menu-reloaded', TAB = 'tafelaar-menu-tab';
+  let built = '', newer = false;
+  async function stamp() {
+    const tags = await Promise.all(PARTS.map((f) => fetch(f, { method: 'HEAD', cache: 'no-store' }).then((r) => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || '' : ''))));
+    return tags.every(Boolean) ? tags.join('|') : '';     // '' = could not ask (no connection, or the server does not say): try again later
+  }
+  async function loadNewer() {
+    try { if (saveTimer) await save(); else if (saving) await saving; } catch (e) {}
+    try { sessionStorage.setItem(AGAIN, String(Date.now())); sessionStorage.setItem(TAB, menu); } catch (e) {}
+    location.reload();
+  }
+  async function lookForNewer(back) {
+    if (!newer) {
+      let s = ''; try { s = await stamp(); } catch (e) {}
+      if (!s) return;
+      if (!built) { built = s; return; }
+      if (s === built) return;
+      newer = true; $('#newer').hidden = false;
+    }
+    let last = 0; try { last = +sessionStorage.getItem(AGAIN) || 0; } catch (e) {}
+    const quiet = !saveTimer && !busy && !locked && !viewing && !moving && !$('#ask').open;
+    if (back && quiet && Date.now() - last > 600000) loadNewer();     // at most once in ten minutes by itself
+  }
+  $('#newer button').addEventListener('click', loadNewer);
+  setInterval(() => lookForNewer(false), 240000);
   $('#paper').addEventListener('change', (e) => { paperChoice[menu] = e.target.value; });
   let toastTimer = 0;
   function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(() => (t.style.display = 'none'), ms); }
@@ -903,13 +938,15 @@
 
   load().then(async () => {
     $('#publish').hidden = !local; $('#hist').hidden = !(local || shared); mark();
-    setMenu('diner');
+    let tab = ''; try { tab = sessionStorage.getItem(TAB); sessionStorage.removeItem(TAB); } catch (e) {}   // after loading a newer menu maker: back to the menu you were on
+    setMenu(tab === 'drinks' ? 'drinks' : 'diner');
     status(draft ? 'Saved on this device' : shared ? 'Shared menu – everyone sees your changes' : '');
     if (pending && confirm('This device still has changes that were never saved online. Use them now?\n\nOK = put them in the shared menu\nCancel = throw them away')) {
       data = MenuStore.merge(data, MenuStore.fill(pending), data); buildForm(); changed();
     } else if (pending) MenuStore.discard();
     await MenuStore.fonts();
     drawPreview();
+    lookForNewer(false);
   });
 })();
 </script>
